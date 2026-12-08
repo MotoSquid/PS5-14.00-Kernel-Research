@@ -41,6 +41,45 @@ that were closed are all kept, with the evidence and the reason.
 
 ---
 
+## How far we've gotten
+
+This is the most successful progression, in the order it was unlocked. Each rung
+is confirmed on retail 14.00 unless marked otherwise. The last rung is where the
+chain stops.
+
+| # | Rung | What it unlocked | What it did not |
+|---:|---|---|---|
+| 1 | **Sandbox reconnaissance** | ~475 reachable syscall slots, the full 735-handler graph, 147 cdevsw, and the list of denied paths/devices (`dump/`, `dmem`, `regmgr`, SBL writers). | No memory bug by itself. |
+| 2 | **WebKit `CSSFontFace` UAF** | A controlled 192-byte reclaim in the renderer, then an arbitrary **userland** read via CSS serialization. | Userland only; no kernel address. |
+| 3 | **CFI-valid callback + ROP** | Arbitrary native calls and raw syscalls from the sandboxed WebContent process (uid 1). First proof: `VERDICT 148` and a system notification (2026-11-28); later `VERDICT 168`. | Still uid 1, still inside the sandbox. |
+| 4 | **Kernel info leak** | RTM_GET `RTA_AUTHOR` over-read gives the KASLR slide, a stack pointer, the canary, and heap pointers; slide cross-checked on two replies. | A read-only leak; no write. |
+| 5 | **GPU memory R/W (vmid-0)** | `/dev/gc` PM4 `COPY_DATA src_sel=2` and `WRITE_DATA dst_sel=2` read and write GPU memory, verified at two addresses/values. | GPU virtual addresses only; the CPU bridge is closed (the system aperture crashes, vmid1 will not bootstrap). |
+| 6 | **Kernel UAF** | Sony EVFILT -15 `close(kq)` frees the `malloc(0x68)` hook and knote without a taskqueue drain; the queued expiry task reads `ta_func`/`ta_context` from freed memory. probes 371/372 reached **64/64** reclaimed knotes. | Controlling the freed hook is the next problem. |
+| 7 | **Kernel write thunk** | The CFI-valid in-set thunk `0x80472868` → `mov dword [rdi], esi; ret` gives `write32(ta_context, ta_pending)`. | The attacker does not yet control `ta_context` at the right moment. |
+| 8 | **Reclaim attempts** | `bind`, 7-iovec `sendmsg`, and AIO count=3 carriers were built and measured; the Sony quarantine model (125-deep, PRNG dump) was mapped. | No persistent user-controlled zone-128 chunk on a **pending** hook. The arm timing is also a race. |
+
+### The wall
+
+The chain can make the kernel run a stale task and can point that task at a
+CFI-valid `write32`. It cannot yet place attacker bytes in zone 128 on a pending
+hook. That is the single missing step between the confirmed kernel UAF and a
+kernel write primitive.
+
+Three side branches were confirmed but do not close the gap:
+
+- **CVE-2026-127748** gives a one-byte page-cache delete, but every reachable
+  consumer is SELF/PRX.
+- **The PFS fault-vs-truncate race** gives filesystem-local disclosure/corruption
+  and a truncate DoS, not kernel R/W.
+- **`/dev/gic`** exposes uninitialised heap bytes, not a write.
+
+The current candidate is an order-independent persistent zone-128 spray
+(`aio_submit_cmd` count=3) followed by a non-fatal write oracle against
+`maxfilesperproc`. See [`AGENT.md`](AGENT.md) §14 and
+[`PROGRESS.md`](PROGRESS.md) §6.
+
+---
+
 ## Findings
 
 ### Confirmed on hardware
