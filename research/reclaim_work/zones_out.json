@@ -1,0 +1,1525 @@
+{
+  "zones": [
+    {
+      "name": "socket",
+      "global": "0xffffffff837b0af8",
+      "object": "struct socket (so_*)",
+      "size": "0x568",
+      "size_dec": 1384,
+      "flags": "0x420",
+      "zero_on_alloc": true,
+      "flags_note": "0x20=UMA_ZONE_ZINIT (zero), 0x400=UMA_ZONE_UNMANAGED; no ctor/dtor/init/fini",
+      "alloc_site": "soalloc 0xffffffff8070feb0 -> uma_zalloc(zone, M_NOWAIT|M_ZERO)",
+      "user_reclaimable": "no",
+      "why": "Dedicated UMA zone. ZINIT zeroes every allocation, and only another struct socket can occupy the slot; user bytes cannot be placed. Slab release is not controllable from WebContent.",
+      "source": "pivot_findings.md:645-648; subagent_netcontrol_probe_design.md:183-190; ELF zcreate @0xffffffff807161b0",
+      "confidence": "high"
+    },
+    {
+      "name": "KNOTE",
+      "global": "0xffffffff830a92d8",
+      "object": "struct knote",
+      "size": "0x80",
+      "size_dec": 128,
+      "flags": "0x0",
+      "zero_on_alloc": "per-call",
+      "flags_note": "zone flags 0; kqueue_register calls uma_zalloc(zone,0,0x102/0x101), so most knotes are M_ZERO",
+      "alloc_site": "uma_zalloc @0xffffffff8051a8b0:57",
+      "user_reclaimable": "no",
+      "why": "Dedicated UMA zone; fields are kernel-initialised. User controls only kevent.data (kn_sdata +0x58), not arbitrary bytes.",
+      "source": "ELF zcreate @0xffffffff8051fe1e; /tmp/opencode/decomp1400/ffffffff8051a8b0.c:57; subagent_kqueue_scm.md:240-259",
+      "confidence": "high"
+    },
+    {
+      "name": "VM OBJECT",
+      "global": "0xffffffff8375e0c0",
+      "object": "struct vm_object",
+      "size": "0x1c8",
+      "size_dec": 456,
+      "flags": "0x420",
+      "zero_on_alloc": true,
+      "flags_note": "ZINIT|UNMANAGED",
+      "alloc_site": "vm_object_allocate wrapper 0xffffffff8066a440 / zcreate 0xffffffff80669fab",
+      "user_reclaimable": "no",
+      "why": "Dedicated UMA zone, zeroed, kernel-only initialisation. No user-byte path in this zone.",
+      "source": "blockpool_analysis.md:71; ELF zcreate @0xffffffff80669fab",
+      "confidence": "high"
+    },
+    {
+      "name": "PROC",
+      "global": "0xffffffff837c9e50",
+      "object": "struct proc",
+      "size": "0xce8",
+      "size_dec": 3304,
+      "flags": "0x420",
+      "zero_on_alloc": true,
+      "flags_note": "ZINIT|UNMANAGED; size returned by helper 0xffffffff808c2b70 (mov eax,0xce8)",
+      "alloc_site": "zcreate @0xffffffff80744164 (rsi=0xffffffff808c2b70())",
+      "user_reclaimable": "no",
+      "why": "Dedicated UMA zone; proc objects are kernel-created, zeroed, and not user-populated.",
+      "source": "ELF disasm @0xffffffff80744164 and @0xffffffff808c2b70",
+      "confidence": "high"
+    },
+    {
+      "name": "THREAD",
+      "global": "0xffffffff83fc2268",
+      "object": "struct thread",
+      "size": "0x688",
+      "size_dec": 1672,
+      "flags": "0x420",
+      "zero_on_alloc": true,
+      "flags_note": "ZINIT|UNMANAGED; size returned by helper 0xffffffff808c2b80 (mov eax,0x688); align 0xf",
+      "alloc_site": "zcreate @0xffffffff80db8aea (rsi=0xffffffff808c2b80())",
+      "user_reclaimable": "no",
+      "why": "Dedicated UMA zone; kernel-initialised thread structures.",
+      "source": "ELF disasm @0xffffffff80db8aea and @0xffffffff808c2b80",
+      "confidence": "high"
+    },
+    {
+      "name": "VNODE",
+      "global": "0xffffffff837ca240",
+      "object": "struct vnode",
+      "size": "0x1d8",
+      "size_dec": 472,
+      "flags": "0x0",
+      "zero_on_alloc": false,
+      "flags_note": "no ZINIT",
+      "alloc_site": "zcreate @0xffffffff807565a4",
+      "user_reclaimable": "no",
+      "why": "Dedicated UMA zone; kernel-managed vnode cache.",
+      "source": "ELF zcreate @0xffffffff807565a4; subagent_uaf_field_frees.md:160",
+      "confidence": "high"
+    },
+    {
+      "name": "Files",
+      "global": "0xffffffff83bc1e90",
+      "object": "struct file",
+      "size": "0x68",
+      "size_dec": 104,
+      "flags": "0x20",
+      "zero_on_alloc": true,
+      "flags_note": "ZINIT; align 7",
+      "alloc_site": "zcreate @0xffffffff8093c72e",
+      "user_reclaimable": "no",
+      "why": "Dedicated UMA file zone, zeroed; fields (f_data/f_ops/f_count) are kernel-set. User can only choose fd/file type.",
+      "source": "ELF zcreate @0xffffffff8093c72e; subagent_uaf_field_frees.md:151-152",
+      "confidence": "high"
+    },
+    {
+      "name": "filedesc0",
+      "global": "0xffffffff83bc1eb0",
+      "object": "struct filedesc0 (embedded initial filedesc + table)",
+      "size": "0x468",
+      "size_dec": 1128,
+      "flags": "0x0",
+      "zero_on_alloc": false,
+      "flags_note": "no ZINIT; initial fd table zone",
+      "alloc_site": "zcreate @0xffffffff8093c758",
+      "user_reclaimable": "no",
+      "why": "Dedicated UMA zone; fd tables are kernel-built.",
+      "source": "ELF zcreate @0xffffffff8093c758; subagent_uaf_field_frees.md:155-156",
+      "confidence": "high"
+    },
+    {
+      "name": "NAMEI",
+      "global": "0xffffffff839115e0",
+      "object": "namei path buffer (MAXPATHLEN)",
+      "size": "0x400",
+      "size_dec": 1024,
+      "flags": "0x0",
+      "zero_on_alloc": false,
+      "flags_note": "no ZINIT; used by path lookup",
+      "alloc_site": "zcreate @0xffffffff80802971; part0.json rows use this zone",
+      "user_reclaimable": "partial",
+      "why": "Path bytes come from copyinstr, so a same-zone reclaim can contain attacker path text (bounded, NUL-terminated), not arbitrary binary.",
+      "source": "ELF zcreate @0xffffffff80802971; reclaim_work/part0.json (func ffffffff80800c60)",
+      "confidence": "medium"
+    },
+    {
+      "name": "mbuf",
+      "global": "0xffffffff83735020",
+      "object": "struct mbuf (MSIZE)",
+      "size": "0x100",
+      "size_dec": 256,
+      "flags": "0xc00",
+      "zero_on_alloc": false,
+      "flags_note": "0x800+0x400 (OFFPAGE/UNMANAGED); ctor/dtor supplied; align 0xff",
+      "alloc_site": "zcreate @0xffffffff80633a8e",
+      "user_reclaimable": "no",
+      "why": "Header objects are kernel-initialised; user data lives in clusters, not in this zone.",
+      "source": "ELF zcreate @0xffffffff80633a8e",
+      "confidence": "high"
+    },
+    {
+      "name": "mbuf_cluster",
+      "global": "0xffffffff83735018",
+      "object": "mbuf cluster (2 KiB)",
+      "size": "0x800",
+      "size_dec": 2048,
+      "flags": "0x400",
+      "zero_on_alloc": false,
+      "flags_note": "UNMANAGED; no ZINIT",
+      "alloc_site": "zcreate @0xffffffff80633afe",
+      "user_reclaimable": "partial",
+      "why": "Same-zone only: a freed cluster can be refilled with user socket payload, but this is a UMA zone, not a general-malloc bucket.",
+      "source": "ELF zcreate @0xffffffff80633afe; subagent_imo_grow_design.md:29-33",
+      "confidence": "high"
+    },
+    {
+      "name": "mbuf_jumbo_page",
+      "global": "0xffffffff83735028",
+      "object": "jumbo mbuf page cluster",
+      "size": "0x2000",
+      "size_dec": 8192,
+      "flags": "0x400",
+      "zero_on_alloc": false,
+      "flags_note": "UNMANAGED",
+      "alloc_site": "zcreate @0xffffffff80633ba4",
+      "user_reclaimable": "partial",
+      "why": "Same-zone only; user packet bytes can fill the cluster.",
+      "source": "ELF zcreate @0xffffffff80633ba4",
+      "confidence": "high"
+    },
+    {
+      "name": "mbuf_jumbo_9k",
+      "global": "0xffffffff83735030",
+      "object": "9 KiB jumbo cluster",
+      "size": "0x2400",
+      "size_dec": 9216,
+      "flags": "0x400",
+      "zero_on_alloc": false,
+      "flags_note": "UNMANAGED",
+      "alloc_site": "zcreate @0xffffffff80633c11",
+      "user_reclaimable": "partial",
+      "why": "Same-zone only; user packet payload.",
+      "source": "ELF zcreate @0xffffffff80633c11",
+      "confidence": "high"
+    },
+    {
+      "name": "mbuf_jumbo_16k",
+      "global": "0xffffffff83735038",
+      "object": "16 KiB jumbo cluster",
+      "size": "0x4000",
+      "size_dec": 16384,
+      "flags": "0x400",
+      "zero_on_alloc": false,
+      "flags_note": "UNMANAGED",
+      "alloc_site": "zcreate @0xffffffff80633c91",
+      "user_reclaimable": "partial",
+      "why": "Same-zone only; user packet payload.",
+      "source": "ELF zcreate @0xffffffff80633c91",
+      "confidence": "high"
+    },
+    {
+      "name": "bvmop",
+      "global": "0xffffffff83e37278",
+      "object": "blockpool batch_map op-4 node",
+      "size": "0x28",
+      "size_dec": 40,
+      "flags": "0x0",
+      "zero_on_alloc": false,
+      "flags_note": "no ctor/dtor/init/fini, no ZINIT; deliberately uninitialised body",
+      "alloc_site": "uma_zcreate('bvmop',0x28,...) @0xffffffff80ce4010; uma_zalloc @0xffffffff80ce1478",
+      "user_reclaimable": "same-zone-only",
+      "why": "Dedicated UMA zone, so a general-malloc 0x28 user buffer cannot reclaim it. A same-zone reclaim is possible because every batch_map op-4 node copies 0x20 user bytes to node+8 (op-4 is user-triggerable).",
+      "source": "subagent_aio_apr_audit.md:109-112,211-212; audit_sony_buffers.md:89,141; blockpool_analysis.md",
+      "confidence": "high"
+    },
+    {
+      "name": "AIO",
+      "global": "0xffffffff83f905e8",
+      "object": "Sony AIO object (not Prolapse malloc AIO)",
+      "size": "0xe0",
+      "size_dec": 224,
+      "flags": "0x20",
+      "zero_on_alloc": true,
+      "flags_note": "ZINIT",
+      "alloc_site": "zcreate @0xffffffff80da769f",
+      "user_reclaimable": "no",
+      "why": "Dedicated UMA zone; kernel-initialised Sony AIO state, not the m_aio_* malloc objects used by Prolapse.",
+      "source": "ELF zcreate @0xffffffff80da769f",
+      "confidence": "medium"
+    },
+    {
+      "name": "AIOCB",
+      "global": "0xffffffff83f905f8",
+      "object": "Sony AIO control block",
+      "size": "0x230",
+      "size_dec": 560,
+      "flags": "0x20",
+      "zero_on_alloc": true,
+      "flags_note": "ZINIT",
+      "alloc_site": "zcreate @0xffffffff80da76f3",
+      "user_reclaimable": "no",
+      "why": "Dedicated UMA zone, kernel state.",
+      "source": "ELF zcreate @0xffffffff80da76f3",
+      "confidence": "medium"
+    },
+    {
+      "name": "AIOP",
+      "global": "0xffffffff83f906c0",
+      "object": "Sony AIO parameter block",
+      "size": "0x20",
+      "size_dec": 32,
+      "flags": "0x20",
+      "zero_on_alloc": true,
+      "flags_note": "ZINIT",
+      "alloc_site": "zcreate @0xffffffff80da76c9",
+      "user_reclaimable": "no",
+      "why": "Dedicated UMA zone, kernel state.",
+      "source": "ELF zcreate @0xffffffff80da76c9",
+      "confidence": "medium"
+    },
+    {
+      "name": "AIOL",
+      "global": "0xffffffff83f90640",
+      "object": "Sony AIO list element",
+      "size": "0x80",
+      "size_dec": 128,
+      "flags": "0x20",
+      "zero_on_alloc": true,
+      "flags_note": "ZINIT",
+      "alloc_site": "zcreate @0xffffffff80da771d",
+      "user_reclaimable": "no",
+      "why": "Dedicated UMA zone, kernel state.",
+      "source": "ELF zcreate @0xffffffff80da771d",
+      "confidence": "medium"
+    },
+    {
+      "name": "AIOLIO",
+      "global": "0xffffffff83f906c8",
+      "object": "Sony AIO lio element",
+      "size": "0x118",
+      "size_dec": 280,
+      "flags": "0x20",
+      "zero_on_alloc": true,
+      "flags_note": "ZINIT",
+      "alloc_site": "zcreate @0xffffffff80da7747",
+      "user_reclaimable": "no",
+      "why": "Dedicated UMA zone, kernel state.",
+      "source": "ELF zcreate @0xffffffff80da7747",
+      "confidence": "medium"
+    },
+    {
+      "name": "itimer",
+      "global": "0xffffffff83b558f8",
+      "object": "Sony itimer/kqueue budget timer?",
+      "size": "0x160",
+      "size_dec": 352,
+      "flags": "0x0",
+      "zero_on_alloc": false,
+      "flags_note": "no ZINIT",
+      "alloc_site": "zcreate @0xffffffff808c9d46",
+      "user_reclaimable": "no",
+      "why": "Dedicated UMA zone; timer objects kernel-initialised.",
+      "source": "ELF zcreate @0xffffffff808c9d46",
+      "confidence": "medium"
+    },
+    {
+      "name": "unpcb",
+      "global": "0xffffffff83de4a50",
+      "object": "struct unpcb",
+      "size": "0xf0",
+      "size_dec": 240,
+      "flags": "0x0",
+      "zero_on_alloc": false,
+      "flags_note": "no ZINIT",
+      "alloc_site": "zcreate @0xffffffff80b99d2e",
+      "user_reclaimable": "no",
+      "why": "Dedicated UMA zone; AF_UNIX PCB state kernel-initialised.",
+      "source": "ELF zcreate @0xffffffff80b99d2e; subagent_ifioctl_audit.md:996",
+      "confidence": "high"
+    },
+    {
+      "name": "pipe",
+      "global": "0xffffffff83cb02f0",
+      "object": "struct pipe",
+      "size": "0x238",
+      "size_dec": 568,
+      "flags": "0x0",
+      "zero_on_alloc": false,
+      "flags_note": "no ZINIT",
+      "alloc_site": "zcreate @0xffffffff80a118fb",
+      "user_reclaimable": "no",
+      "why": "Dedicated UMA zone; pipe state kernel-initialised.",
+      "source": "ELF zcreate @0xffffffff80a118fb; subagent_uaf_field_frees.md:194",
+      "confidence": "high"
+    },
+    {
+      "name": "gbase_vm_map",
+      "global": "0xffffffff83dea560",
+      "object": "gbase VM map node",
+      "size": "0x28",
+      "size_dec": 40,
+      "flags": "0x0",
+      "zero_on_alloc": false,
+      "flags_note": "no ZINIT",
+      "alloc_site": "zcreate @0xffffffff80bf17ca",
+      "user_reclaimable": "no",
+      "why": "GPU/device-private UMA zone; not a user-byte sink.",
+      "source": "ELF zcreate @0xffffffff80bf17ca",
+      "confidence": "medium"
+    },
+    {
+      "name": "dmem_area",
+      "global": "0xffffffff83711468",
+      "object": "dmem area",
+      "size": "0x110",
+      "size_dec": 272,
+      "flags": "0x0",
+      "zero_on_alloc": false,
+      "flags_note": "no ZINIT",
+      "alloc_site": "zcreate @0xffffffff805d9516",
+      "user_reclaimable": "no",
+      "why": "Dedicated DMEM UMA zone; fields are ioctl-set, not copyin-filled.",
+      "source": "ELF zcreate @0xffffffff805d9516; subagent_dmem_ioctl.md:304",
+      "confidence": "medium"
+    }
+  ],
+  "malloc_types": [
+    {
+      "tag": "0xffffffff82e3cb40",
+      "name": "M_TEMP",
+      "desc": "temp",
+      "source": "ELF malloc_type +0x10 @0xffffffff82e3cb50 -> 'temp'; used in 323 decomp sites",
+      "confidence": "high"
+    },
+    {
+      "tag": "0xffffffff8242db90",
+      "name": "M_IP6OPT",
+      "desc": "ip6opt",
+      "source": "/tmp/opencode/decomp1400/ffffffff808400a0.c:12; subagent_sockopt_lifetime.md:170",
+      "confidence": "high"
+    },
+    {
+      "tag": "0xffffffff81cd94b0",
+      "name": "M_KQUEUE",
+      "desc": "kqueue",
+      "source": "/tmp/opencode/decomp1400/ffffffff8051b4c0.c:36; hook alloc disasm @0xffffffff8051f818-29",
+      "confidence": "high"
+    },
+    {
+      "tag": "0xffffffff82e34220",
+      "name": "M_EVF",
+      "desc": "evf",
+      "source": "/tmp/opencode/decomp1400/ffffffff80dd80a0.c:31,36",
+      "confidence": "high"
+    },
+    {
+      "tag": "0xffffffff82e3d580",
+      "name": "M_OSEM",
+      "desc": "osem",
+      "source": "/tmp/opencode/decomp1400/ffffffff80e3e930.c:27,32",
+      "confidence": "high"
+    },
+    {
+      "tag": "0xffffffff82aca850",
+      "name": "M_NAMEDOBJ",
+      "desc": "namedobj",
+      "source": "/tmp/opencode/decomp1400/ffffffff80cec8b0.c:25,30",
+      "confidence": "high"
+    },
+    {
+      "tag": "0xffffffff81d26fa0",
+      "name": "M_BUDGET",
+      "desc": "budget",
+      "source": "/tmp/opencode/decomp1400/ffffffff807af590.c:28,33-37",
+      "confidence": "high"
+    },
+    {
+      "tag": "0xffffffff827a0540",
+      "name": "M_BLOCKPOOL",
+      "desc": "blockpool",
+      "source": "ELF malloc_type +0x10 @0xffffffff827a0550 -> 'blockpool'; blockpool_analysis.md",
+      "confidence": "high"
+    },
+    {
+      "tag": "0xffffffff81cf5d80",
+      "name": "m_aio_reqs1",
+      "desc": "AIO descriptor copy (n*0x28)",
+      "source": "/tmp/opencode/decomp1400/ffffffff805ba970.c:99",
+      "confidence": "high"
+    },
+    {
+      "tag": "0xffffffff81cf5df0",
+      "name": "m_aio_reqs2",
+      "desc": "AIO queue entry (0x58) - Prolapse UAF object",
+      "source": "/tmp/opencode/decomp1400/ffffffff805ba970.c:172,186; prolapse_build.md:52",
+      "confidence": "high"
+    },
+    {
+      "tag": "0xffffffff81cf5e60",
+      "name": "m_aio_reqs3",
+      "desc": "AIO request header (0x58)",
+      "source": "/tmp/opencode/decomp1400/ffffffff805ba970.c:107,117; prolapse_build.md:51",
+      "confidence": "high"
+    },
+    {
+      "tag": "0xffffffff81cf5f40",
+      "name": "m_aio_miscs",
+      "desc": "AIO object (0x30) / queue pointer array",
+      "source": "/tmp/opencode/decomp1400/ffffffff805ba970.c:131,133; prolapse_build.md:50,54",
+      "confidence": "high"
+    },
+    {
+      "tag": "0xffffffff81cf5ed0",
+      "name": "m_aio_info",
+      "desc": "AIO info object (0x30)",
+      "source": "/tmp/opencode/decomp1400/ffffffff805ba970.c:157",
+      "confidence": "high"
+    },
+    {
+      "tag": "0xffffffff81cf5ca0",
+      "name": "m_aio_header",
+      "desc": "AIO header",
+      "source": "ELF malloc_type list @0xffffffff81cf5cb0",
+      "confidence": "medium"
+    },
+    {
+      "tag": "0xffffffff81cf5d10",
+      "name": "m_aio_cmds",
+      "desc": "AIO commands",
+      "source": "ELF malloc_type list @0xffffffff81cf5d20",
+      "confidence": "medium"
+    },
+    {
+      "tag": "0xffffffff81d0cf30",
+      "name": "M_IOV",
+      "desc": "iov",
+      "source": "reclaim_work/part*.json rows ffffffff8098ff70; subagent_uaf_scan.md:378-382",
+      "confidence": "high"
+    },
+    {
+      "tag": "0xffffffff81d28f50",
+      "name": "M_MOUNT",
+      "desc": "mount",
+      "source": "reclaim_work/part*.json rows ffffffff807e78a0 / 807e5ea0",
+      "confidence": "high"
+    },
+    {
+      "tag": "0xffffffff81cd3d50",
+      "name": "M_CRED",
+      "desc": "cred",
+      "source": "ELF malloc_type 'cred' @0xffffffff81cd3d50; subagent_uaf_field_frees.md:200",
+      "confidence": "medium"
+    },
+    {
+      "tag": "0xffffffff82446030",
+      "name": "M_FILEDESC",
+      "desc": "filedesc",
+      "source": "ELF malloc_type 'filedesc' @0xffffffff82446030",
+      "confidence": "high"
+    },
+    {
+      "tag": "0xffffffff81d12300",
+      "name": "M_PROC",
+      "desc": "proc",
+      "source": "ELF malloc_type 'proc' @0xffffffff81d12300; note struct proc itself is UMA",
+      "confidence": "medium"
+    },
+    {
+      "tag": "0xffffffff82445b60",
+      "name": "M_SIGIO",
+      "desc": "sigio",
+      "source": "ELF malloc_type 'sigio' @0xffffffff82445b60",
+      "confidence": "high"
+    },
+    {
+      "tag": "0xffffffff8242c860",
+      "name": "M_VM_PAGE",
+      "desc": "vm_page",
+      "source": "ELF malloc_type 'vm_page' @0xffffffff8242c860",
+      "confidence": "medium"
+    },
+    {
+      "tag": "0xffffffff8242c5c0",
+      "name": "M_VM_FICTITIOUS",
+      "desc": "vm_fictitious",
+      "source": "ELF malloc_type 'vm_fictitious' @0xffffffff8242c5c0",
+      "confidence": "medium"
+    }
+  ],
+  "objects": [
+    {
+      "name": "AIO queue entry (qe)",
+      "family": "aio",
+      "allocator": "malloc",
+      "tag": "0xffffffff81cf5df0",
+      "tag_name": "m_aio_reqs2",
+      "size": "0x58",
+      "size_dec": 88,
+      "bucket": 128,
+      "request_max": 126,
+      "flags": "0x102",
+      "zero_on_alloc": true,
+      "user_bytes": "yes",
+      "offsets": {
+        "+0x10": "descriptor/copyout pointer",
+        "+0x20": "reqhdr pointer (lock +0x20, dec +4, set +8, walk +0x50)",
+        "+0x40": "struct file*/notify pointer (atomic dec at +0x28, fdrop)"
+      },
+      "reclaimable": "yes",
+      "overlap": [
+        "evf 0x58",
+        "osem 0x60",
+        "budget 0x48",
+        "kqueue hrt hook 0x68",
+        "any 64..126-byte user malloc"
+      ],
+      "notes": "Prolapse UAF object; free_queue_entry frees it then aiod may still walk it. M_ZERO on alloc does not help the attacker, but a same-bucket user allocation after free is fully controllable.",
+      "source": "prolapse_build.md:48-58,81; /tmp/opencode/decomp1400/ffffffff805ba970.c:172,186; /tmp/opencode/decomp1400/ffffffff805bc7c0.c:25",
+      "confidence": "high"
+    },
+    {
+      "name": "AIO request header (reqhdr)",
+      "family": "aio",
+      "allocator": "malloc",
+      "tag": "0xffffffff81cf5e60",
+      "tag_name": "m_aio_reqs3",
+      "size": "0x58",
+      "size_dec": 88,
+      "bucket": 128,
+      "request_max": 126,
+      "flags": "0x102",
+      "zero_on_alloc": true,
+      "user_bytes": "partial",
+      "offsets": {
+        "+0x04": "count",
+        "+0x08": "state/flag",
+        "+0x20": "lock",
+        "+0x50": "TAILQ link"
+      },
+      "reclaimable": "yes",
+      "overlap": [
+        "AIO qe 0x58",
+        "evf 0x58",
+        "osem 0x60"
+      ],
+      "notes": "Allocated 0x58 and for multi-request arrays n*0x58. Field values are kernel-set; only the user request descriptor content influences them.",
+      "source": "prolapse_build.md:51; /tmp/opencode/decomp1400/ffffffff805ba970.c:107,117",
+      "confidence": "high"
+    },
+    {
+      "name": "AIO object",
+      "family": "aio",
+      "allocator": "malloc",
+      "tag": "0xffffffff81cf5f40",
+      "tag_name": "m_aio_miscs",
+      "size": "0x30",
+      "size_dec": 48,
+      "bucket": 64,
+      "request_max": 62,
+      "flags": "0x102",
+      "zero_on_alloc": true,
+      "user_bytes": "partial",
+      "reclaimable": "yes",
+      "overlap": [
+        "AIO descriptor n=1 0x28",
+        "names 0x20 (64 bucket)",
+        "any 31..62-byte user malloc"
+      ],
+      "notes": "Holds AIO object state. Not the primary UAF object but a same-family free target.",
+      "source": "prolapse_build.md:50; /tmp/opencode/decomp1400/ffffffff805ba970.c:131",
+      "confidence": "high"
+    },
+    {
+      "name": "AIO descriptor copy",
+      "family": "aio",
+      "allocator": "malloc",
+      "tag": "0xffffffff81cf5d80",
+      "tag_name": "m_aio_reqs1",
+      "size": "n*0x28 (n=1 -> 0x28; n=2 -> 0x50; n=8 -> 0x140)",
+      "size_dec": 40,
+      "bucket": 64,
+      "request_max": 62,
+      "flags": "0x102",
+      "zero_on_alloc": true,
+      "user_bytes": "yes",
+      "reclaimable": "yes",
+      "overlap": [
+        "AIO object 0x30",
+        "AIO qe 0x58 when n=2 (0x50 ->128)"
+      ],
+      "notes": "The total is filled by copyin of user request descriptors (n*0x28), so the bytes are attacker-controlled. n is bounded <0x81.",
+      "source": "prolapse_build.md:53; /tmp/opencode/decomp1400/ffffffff805ba970.c:99",
+      "confidence": "high"
+    },
+    {
+      "name": "AIO info object",
+      "family": "aio",
+      "allocator": "malloc",
+      "tag": "0xffffffff81cf5ed0",
+      "tag_name": "m_aio_info",
+      "size": "0x30",
+      "size_dec": 48,
+      "bucket": 64,
+      "request_max": 62,
+      "flags": "0x102",
+      "zero_on_alloc": true,
+      "user_bytes": "partial",
+      "reclaimable": "yes",
+      "overlap": [
+        "AIO object 0x30",
+        "names 0x20"
+      ],
+      "notes": "Secondary AIO allocation, same 64-bucket as AIO object.",
+      "source": "/tmp/opencode/decomp1400/ffffffff805ba970.c:157",
+      "confidence": "high"
+    },
+    {
+      "name": "kqueue object",
+      "family": "kqueue",
+      "allocator": "malloc",
+      "tag": "0xffffffff81cd94b0",
+      "tag_name": "M_KQUEUE",
+      "size": "0x128",
+      "size_dec": 296,
+      "bucket": 512,
+      "request_max": 510,
+      "flags": "0x102",
+      "zero_on_alloc": true,
+      "user_bytes": "partial",
+      "offsets": {
+        "+0x120": "budget pointer (freed-object UAF)",
+        "+0xf8": "name copy (copyinstr 0x1f)"
+      },
+      "reclaimable": "yes",
+      "overlap": [
+        "cred 0x168",
+        "setsockopt 0x100",
+        "any 255..510-byte user malloc"
+      ],
+      "notes": "General malloc, M_ZERO. kqueueex copyinstr writes <=0x1f user bytes at +0xf8, so a reclaimed kqueue has limited user control; a generic 255..510-byte M_TEMP is fully controlled.",
+      "source": "subagent_deterministic_uaf.md:496-498; subagent_kqueue_scm.md:513; /tmp/opencode/decomp1400/ffffffff8051b4c0.c:36",
+      "confidence": "high"
+    },
+    {
+      "name": "kqueue EVFILT -15 ('kq hrt') hook",
+      "family": "kqueue",
+      "allocator": "malloc",
+      "tag": "0xffffffff81cd94b0",
+      "tag_name": "M_KQUEUE",
+      "size": "0x68",
+      "size_dec": 104,
+      "bucket": 128,
+      "request_max": 126,
+      "flags": "0x2",
+      "zero_on_alloc": false,
+      "user_bytes": "yes (by same-bucket reclaim)",
+      "offsets": {
+        "+0x10": "task ta_func (worker indirect call)",
+        "+0x18": "task ta_context",
+        "+0x20": "timer expiry"
+      },
+      "reclaimable": "yes",
+      "overlap": [
+        "AIO qe 0x58",
+        "evf 0x58",
+        "osem 0x60",
+        "budget 0x48",
+        "any 64..126-byte user malloc; IP_MSFILTER 120 bytes"
+      ],
+      "notes": "Hook is malloc(0x68, M_KQUEUE, M_WAITOK) - not M_ZERO. Detach calls Sony timer cancel without drain then frees; queued task may read the freed hook. Timing-gated, not deterministic. A 120-byte IPv6/IP_MSFILTER option reclaims it; an exact 128-byte allocation lands in 256 and does NOT.",
+      "source": "subagent_kqueue_scm.md:240-259; hardware_results.md:1381-1408; ELF disasm @0xffffffff8051f818",
+      "confidence": "medium"
+    },
+    {
+      "name": "knote",
+      "family": "kqueue",
+      "allocator": "UMA",
+      "zone": "0xffffffff830a92d8",
+      "tag": null,
+      "size": "0x80",
+      "size_dec": 128,
+      "bucket": null,
+      "flags": "0x0 (per-call 0x102/0x101)",
+      "zero_on_alloc": true,
+      "user_bytes": "partial (kn_sdata only)",
+      "offsets": {
+        "+0x58": "kn_sdata (user kevent.data)",
+        "+0x60": "kn_fp",
+        "+0x70": "kn_hook"
+      },
+      "reclaimable": "no",
+      "overlap": [],
+      "notes": "Dedicated KNOTE UMA zone, not a malloc bucket. Only another knote can reclaim; kernel initialises the fields. Dead end for arbitrary-byte overlap.",
+      "source": "subagent_kqueue_scm.md:240-259; /tmp/opencode/decomp1400/ffffffff8051a8b0.c:57",
+      "confidence": "high"
+    },
+    {
+      "name": "evf object",
+      "family": "evf",
+      "allocator": "malloc",
+      "tag": "0xffffffff82e34220",
+      "tag_name": "M_EVF",
+      "size": "0x58",
+      "size_dec": 88,
+      "bucket": 128,
+      "request_max": 126,
+      "flags": "0x102",
+      "zero_on_alloc": true,
+      "user_bytes": "partial",
+      "offsets": {
+        "+0x00": "event bits",
+        "+0x08": "mtx",
+        "+0x20": "lock word",
+        "+0x28": "cv",
+        "+0x38/+0x40": "waiter TAILQ",
+        "+0x48": "flags (0x100 named, 0x1000 dead)",
+        "+0x4c": "waiters",
+        "+0x50": "refcount"
+      },
+      "reclaimable": "yes",
+      "overlap": [
+        "AIO qe 0x58",
+        "osem 0x60",
+        "budget 0x48",
+        "kqueue hook 0x68"
+      ],
+      "notes": "Sound today (refcount+id-gen checked), but if it regressed it is trivially reclaimable: same 128 bucket as user IPv6 options.",
+      "source": "subagent_deterministic_uaf.md:209-211,292; /tmp/opencode/decomp1400/ffffffff80dd80a0.c:36",
+      "confidence": "high"
+    },
+    {
+      "name": "evf name",
+      "family": "evf",
+      "allocator": "malloc",
+      "tag": "0xffffffff82e34220",
+      "tag_name": "M_EVF",
+      "size": "0x20",
+      "size_dec": 32,
+      "bucket": 64,
+      "request_max": 62,
+      "flags": "0x2",
+      "zero_on_alloc": false,
+      "user_bytes": "yes",
+      "reclaimable": "yes",
+      "overlap": [
+        "AIO object 0x30",
+        "AIO descriptor n=1 0x28",
+        "namedobj/osem/budget names 0x20"
+      ],
+      "notes": "copyinstr fills <=0x1f bytes. Exact 32-byte request goes to the 64 zone because zone '32' max request is 30.",
+      "source": "/tmp/opencode/decomp1400/ffffffff80dd80a0.c:31",
+      "confidence": "high"
+    },
+    {
+      "name": "osem object",
+      "family": "osem",
+      "allocator": "malloc",
+      "tag": "0xffffffff82e3d580",
+      "tag_name": "M_OSEM",
+      "size": "0x60",
+      "size_dec": 96,
+      "bucket": 128,
+      "request_max": 126,
+      "flags": "0x102",
+      "zero_on_alloc": true,
+      "user_bytes": "partial",
+      "offsets": {
+        "+0x18/+0x40/+0x44/+0x48/+0x4c/+0x50": "semaphore state",
+        "+0x45": "named bit",
+        "+0x54": "refcount"
+      },
+      "reclaimable": "yes",
+      "overlap": [
+        "AIO qe 0x58",
+        "evf 0x58",
+        "budget 0x48",
+        "kqueue hook 0x68"
+      ],
+      "notes": "Sound today, same 128-bucket reclaim property as evf.",
+      "source": "subagent_deterministic_uaf.md:209-211,292; /tmp/opencode/decomp1400/ffffffff80e3e930.c:32",
+      "confidence": "high"
+    },
+    {
+      "name": "osem name",
+      "family": "osem",
+      "allocator": "malloc",
+      "tag": "0xffffffff82e3d580",
+      "tag_name": "M_OSEM",
+      "size": "0x20",
+      "size_dec": 32,
+      "bucket": 64,
+      "request_max": 62,
+      "flags": "0x2",
+      "zero_on_alloc": false,
+      "user_bytes": "yes",
+      "reclaimable": "yes",
+      "overlap": [
+        "evf/namedobj/budget names 0x20"
+      ],
+      "notes": "copyinstr <=0x1f bytes; 64 bucket.",
+      "source": "/tmp/opencode/decomp1400/ffffffff80e3e930.c:27",
+      "confidence": "high"
+    },
+    {
+      "name": "namedobj record",
+      "family": "namedobj",
+      "allocator": "malloc",
+      "tag": "0xffffffff82aca850",
+      "tag_name": "M_NAMEDOBJ",
+      "size": "0x18",
+      "size_dec": 24,
+      "bucket": 32,
+      "request_max": 30,
+      "flags": "0x8002",
+      "zero_on_alloc": false,
+      "user_bytes": "partial",
+      "offsets": {
+        "+0x00": "name pointer",
+        "+0x08": "type/subtype",
+        "+0x10": "uninitialised qword (never read by kernel on 14.00)"
+      },
+      "reclaimable": "yes",
+      "overlap": [
+        "small 16..30-byte user malloc; AIO pointer array n=3 (0x18)"
+      ],
+      "notes": "Record itself is 0x18; the name is a separate 0x20 allocation (64 bucket). Flag 0x8002 is M_WAITOK|M_NODUMP, not M_ZERO.",
+      "source": "subagent_deterministic_uaf.md:298-305; /tmp/opencode/decomp1400/ffffffff80cec8b0.c:30",
+      "confidence": "high",
+      "flags_note": "0x8002 includes M_WAITOK but not M_ZERO; namedobj record +0x10 stays uninitialised"
+    },
+    {
+      "name": "namedobj name",
+      "family": "namedobj",
+      "allocator": "malloc",
+      "tag": "0xffffffff82aca850",
+      "tag_name": "M_NAMEDOBJ",
+      "size": "0x20",
+      "size_dec": 32,
+      "bucket": 64,
+      "request_max": 62,
+      "flags": "0x8002",
+      "zero_on_alloc": false,
+      "user_bytes": "yes",
+      "reclaimable": "yes",
+      "overlap": [
+        "evf/osem/budget names 0x20"
+      ],
+      "notes": "copyinstr fills 0x20 including NUL.",
+      "source": "/tmp/opencode/decomp1400/ffffffff80cec8b0.c:25",
+      "confidence": "high",
+      "flags_note": "0x8002 includes M_WAITOK but not M_ZERO; namedobj record +0x10 stays uninitialised"
+    },
+    {
+      "name": "budget object",
+      "family": "budget",
+      "allocator": "malloc",
+      "tag": "0xffffffff81d26fa0",
+      "tag_name": "M_BUDGET",
+      "size": "0x48",
+      "size_dec": 72,
+      "bucket": 128,
+      "request_max": 126,
+      "flags": "0x102",
+      "zero_on_alloc": true,
+      "user_bytes": "partial",
+      "offsets": {
+        "+0x00": "name pointer",
+        "+0x08": "array pointer",
+        "+0x28": "'budget mutex'",
+        "+0x34": "count",
+        "+0x3c": "id",
+        "+0x44": "refcount used by kqueue_close"
+      },
+      "reclaimable": "yes",
+      "overlap": [
+        "AIO qe 0x58",
+        "evf 0x58",
+        "osem 0x60",
+        "kqueue hook 0x68"
+      ],
+      "notes": "Deterministic budget_delete/kqueue_close UAF candidate, but gated by cred+0x60 bit62 and system-appid kqueue. Same 128 bucket as user options.",
+      "source": "subagent_deterministic_uaf.md:470-500; /tmp/opencode/decomp1400/ffffffff807af590.c:33",
+      "confidence": "high"
+    },
+    {
+      "name": "budget name",
+      "family": "budget",
+      "allocator": "malloc",
+      "tag": "0xffffffff81d26fa0",
+      "tag_name": "M_BUDGET",
+      "size": "0x20",
+      "size_dec": 32,
+      "bucket": 64,
+      "request_max": 62,
+      "flags": "0x2",
+      "zero_on_alloc": false,
+      "user_bytes": "yes",
+      "reclaimable": "yes",
+      "overlap": [
+        "evf/osem/namedobj names 0x20"
+      ],
+      "notes": "copyinstr <=0x1f bytes.",
+      "source": "/tmp/opencode/decomp1400/ffffffff807af590.c:28",
+      "confidence": "high"
+    },
+    {
+      "name": "budget arrays",
+      "family": "budget",
+      "allocator": "malloc",
+      "tag": "0xffffffff81d26fa0",
+      "tag_name": "M_BUDGET",
+      "size": "n*0x18 (count <0xf)",
+      "size_dec": 24,
+      "bucket": "32 (n=1) / 64 (n=2) / 128 (n=3)",
+      "request_max": "30 / 62 / 126",
+      "flags": "0x102",
+      "zero_on_alloc": true,
+      "user_bytes": "partial",
+      "reclaimable": "yes",
+      "overlap": [
+        "AIO object 0x30",
+        "names 0x20"
+      ],
+      "notes": "Two n*0x18 arrays; for n=1 0x18 ->32 bucket, n=2 0x30 ->64, n=3 0x48 ->128.",
+      "source": "/tmp/opencode/decomp1400/ffffffff807af590.c:34,37",
+      "confidence": "high"
+    },
+    {
+      "name": "bvmop node",
+      "family": "blockpool",
+      "allocator": "UMA",
+      "zone": "0xffffffff83e37278",
+      "tag": "0xffffffff827a0540",
+      "tag_name": "M_BLOCKPOOL (accounting only)",
+      "size": "0x28",
+      "size_dec": 40,
+      "bucket": null,
+      "flags": "0x0",
+      "zero_on_alloc": false,
+      "user_bytes": "yes (0x20 at +8)",
+      "offsets": {
+        "+0x00": "kernel/node header (8 bytes)",
+        "+0x08..+0x27": "copyin of batch_map descriptor (0x20 user bytes)"
+      },
+      "reclaimable": "same-zone-only",
+      "overlap": [
+        "only another batch_map op-4 bvmop node"
+      ],
+      "notes": "Dedicated UMA zone, not a malloc bucket; a 0x28 user malloc cannot reclaim it. The batch_map ABA bug is reclaimable only by issuing another op-4 node, which is user-triggerable and fills +8..+0x27.",
+      "source": "subagent_aio_apr_audit.md:109-112,211-212; audit_sony_buffers.md:89,141; ELF zcreate @0xffffffff80ce402e",
+      "confidence": "high"
+    },
+    {
+      "name": "ip6_pktopts",
+      "family": "ip6",
+      "allocator": "malloc",
+      "tag": "0xffffffff8242db90",
+      "tag_name": "M_IP6OPT",
+      "size": "0xd0",
+      "size_dec": 208,
+      "bucket": 256,
+      "request_max": 254,
+      "flags": "0x2",
+      "zero_on_alloc": true,
+      "user_bytes": "partial",
+      "offsets": {
+        "+0x08": "hlim",
+        "+0x10": "pktinfo (20)",
+        "+0x18": "nexthop sockaddr",
+        "+0x20": "nextroute.ro_rt",
+        "+0x60": "hbh ptr",
+        "+0x68": "dest1 ptr",
+        "+0x70": "rthdr ptr",
+        "+0xb8": "dest2 ptr",
+        "+0xc0": "tclass",
+        "+0xc4": "minmtu",
+        "+0xc8": "prefer_tempaddr",
+        "+0xcc": "flags"
+      },
+      "reclaimable": "yes",
+      "overlap": [
+        "mdbg 0xd8 (256 bucket)",
+        "any 127..254-byte user malloc"
+      ],
+      "notes": "Struct is 0xd0 but its own fields are set by kernel parsing (partial control). A freed 0xd0 object can still be reclaimed with arbitrary bytes by a persistent IPv6 option sub-buffer of length 127..254 (same 256 bucket).",
+      "source": "subagent_sockopt_lifetime.md:127-140,170; /tmp/opencode/decomp1400/ffffffff808400a0.c:12",
+      "confidence": "high"
+    },
+    {
+      "name": "ip6 option sub-buffer",
+      "family": "ip6",
+      "allocator": "malloc",
+      "tag": "0xffffffff8242db90",
+      "tag_name": "M_IP6OPT",
+      "size": "8..2048 (per-option len)",
+      "size_dec": 0,
+      "bucket": "varies 16..2048",
+      "request_max": null,
+      "flags": "0x1 (M_NOWAIT)",
+      "zero_on_alloc": false,
+      "user_bytes": "yes",
+      "reclaimable": "yes",
+      "overlap": [
+        "AIO qe 0x58 when len 64..126",
+        "evf/osem/budget 128",
+        "ip6_pktopts 0xd0 when len 127..254"
+      ],
+      "notes": "Allocated as malloc(len, M_IP6OPT, M_NOWAIT) and immediately bcopy'd from the user buffer. Length is validated against the option header (len == (hdr_len+1)*8), so usable lengths are multiples of 8; 120 bytes hits the 128 zone, 96 hits 128, 248 hits 256, 504 hits 512.",
+      "source": "subagent_sockopt_lifetime.md:170-190,402; audit_socket_options.md:302",
+      "confidence": "high"
+    },
+    {
+      "name": "mbuf header",
+      "family": "mbuf",
+      "allocator": "UMA",
+      "zone": "0xffffffff83735020",
+      "tag": null,
+      "size": "0x100",
+      "size_dec": 256,
+      "bucket": null,
+      "flags": "0xc00",
+      "zero_on_alloc": false,
+      "user_bytes": "no",
+      "reclaimable": "no",
+      "overlap": [],
+      "notes": "Mbuf headers are kernel-initialised; user payload lives in clusters. Dead end for byte reclaim.",
+      "source": "ELF zcreate @0xffffffff80633a8e",
+      "confidence": "high"
+    },
+    {
+      "name": "mbuf cluster",
+      "family": "mbuf",
+      "allocator": "UMA",
+      "zone": "0xffffffff83735018",
+      "tag": null,
+      "size": "0x800",
+      "size_dec": 2048,
+      "bucket": null,
+      "flags": "0x400",
+      "zero_on_alloc": false,
+      "user_bytes": "yes (packet payload)",
+      "reclaimable": "same-zone-only",
+      "overlap": [
+        "another mbuf cluster"
+      ],
+      "notes": "User socket payload can fill a freed cluster, but only same-zone clusters can reclaim; not a general-malloc overlap.",
+      "source": "ELF zcreate @0xffffffff80633afe",
+      "confidence": "high"
+    },
+    {
+      "name": "vm_object",
+      "family": "vm",
+      "allocator": "UMA",
+      "zone": "0xffffffff8375e0c0",
+      "tag": null,
+      "size": "0x1c8",
+      "size_dec": 456,
+      "bucket": null,
+      "flags": "0x420",
+      "zero_on_alloc": true,
+      "user_bytes": "partial (fields via syscalls)",
+      "offsets": {
+        "+0x88": "size",
+        "+0x9d": "object type (0x0b = blockpool/DMEM)",
+        "+0xe8": "container/parent",
+        "+0x160": "page array",
+        "+0x190": "bitmap",
+        "+0x198": "descriptor count"
+      },
+      "reclaimable": "no",
+      "overlap": [],
+      "notes": "Dedicated zeroed UMA zone; no general-malloc user bytes can occupy it. VM object type confusion needs a same-zone VM object, not a heap spray.",
+      "source": "blockpool_analysis.md:71-83; ELF zcreate @0xffffffff80669fab",
+      "confidence": "high"
+    },
+    {
+      "name": "thread",
+      "family": "proc",
+      "allocator": "UMA",
+      "zone": "0xffffffff83fc2268",
+      "tag": null,
+      "size": "0x688",
+      "size_dec": 1672,
+      "bucket": null,
+      "flags": "0x420",
+      "zero_on_alloc": true,
+      "user_bytes": "no",
+      "reclaimable": "no",
+      "overlap": [],
+      "notes": "Dedicated UMA zone; kernel-created.",
+      "source": "ELF zcreate @0xffffffff80db8aea; helper 0xffffffff808c2b80",
+      "confidence": "high"
+    },
+    {
+      "name": "proc",
+      "family": "proc",
+      "allocator": "UMA",
+      "zone": "0xffffffff837c9e50",
+      "tag": null,
+      "size": "0xce8",
+      "size_dec": 3304,
+      "bucket": null,
+      "flags": "0x420",
+      "zero_on_alloc": true,
+      "user_bytes": "no",
+      "reclaimable": "no",
+      "overlap": [],
+      "notes": "Dedicated UMA zone; kernel-created.",
+      "source": "ELF zcreate @0xffffffff80744164; helper 0xffffffff808c2b70",
+      "confidence": "high"
+    },
+    {
+      "name": "cred",
+      "family": "cred",
+      "allocator": "malloc",
+      "tag": "0xffffffff81cd3d50",
+      "tag_name": "M_CRED",
+      "size": "0x168",
+      "size_dec": 360,
+      "bucket": 512,
+      "request_max": 510,
+      "flags": "unknown",
+      "zero_on_alloc": "unknown",
+      "user_bytes": "no (kernel-built)",
+      "reclaimable": "yes",
+      "overlap": [
+        "kqueue 0x128",
+        "setsockopt 0x100 (256-byte user buffer)",
+        "any 255..510-byte user malloc"
+      ],
+      "notes": "Cred is malloc(0x168) -> 512 bucket. A freed cred can be overlapped with arbitrary bytes by a persistent IPv6 option sub-buffer of length 255..510. The stale p_ucred use itself is gated/low, but the reclaim primitive exists.",
+      "source": "subagent_uaf_field_frees.md:200",
+      "confidence": "medium"
+    },
+    {
+      "name": "struct file",
+      "family": "file",
+      "allocator": "UMA",
+      "zone": "0xffffffff83bc1e90",
+      "tag": null,
+      "size": "0x68",
+      "size_dec": 104,
+      "bucket": null,
+      "flags": "0x20",
+      "zero_on_alloc": true,
+      "user_bytes": "no",
+      "offsets": {
+        "+0x00": "f_data",
+        "+0x08": "f_ops",
+        "+0x10": "f_cred",
+        "+0x20": "f_type",
+        "+0x24": "f_flag",
+        "+0x28": "f_count",
+        "+0x38": "malloc'd aux",
+        "+0x58": "malloc'd aux (freed+cleared)"
+      },
+      "reclaimable": "no",
+      "overlap": [],
+      "notes": "Dedicated Files UMA zone, ZINIT. Dead end for byte reclaim; fd-level reclaim means another file object.",
+      "source": "ELF zcreate @0xffffffff8093c72e; subagent_uaf_field_frees.md:151-152",
+      "confidence": "high"
+    },
+    {
+      "name": "filedesc0 / filedesc table",
+      "family": "file",
+      "allocator": "UMA",
+      "zone": "0xffffffff83bc1eb0",
+      "tag": "0xffffffff82446030 (M_FILEDESC for dynamic copies)",
+      "size": "0x468",
+      "size_dec": 1128,
+      "bucket": null,
+      "flags": "0x0",
+      "zero_on_alloc": false,
+      "user_bytes": "no",
+      "offsets": {
+        "+0x00": "fd_ofiles (0x30-byte filedescent entries)",
+        "+0x20": "fd_map bitmap",
+        "+0x28": "fd_lastfile",
+        "+0x2c": "fd_freefile",
+        "+0x40": "fd_sx"
+      },
+      "reclaimable": "no",
+      "overlap": [],
+      "notes": "filedesc0 is the embedded initial fd table zone. Dynamic filedesc copies use M_FILEDESC; exact dynamic object size was not resolved (weak). SCM_RIGHTS filedescent arrays (2 fds -> 0x60) are a separate general-malloc 128-bucket user-controlled object.",
+      "source": "ELF zcreate @0xffffffff8093c758; subagent_uaf_field_frees.md:155-156; hardware_results.md:1407-1408",
+      "confidence": "medium"
+    },
+    {
+      "name": "vm_page",
+      "family": "vm",
+      "allocator": "unknown",
+      "zone": null,
+      "tag": "0xffffffff8242c860",
+      "tag_name": "M_VM_PAGE",
+      "size": "unknown",
+      "size_dec": null,
+      "bucket": null,
+      "flags": null,
+      "zero_on_alloc": null,
+      "user_bytes": "no",
+      "reclaimable": "no",
+      "overlap": [],
+      "notes": "A malloc_type 'vm_page' exists, but no uma_zcreate zone named vm_page/VM PAGE was found in the 115 zcreate calls. FreeBSD normally uses a static vm_page array. Treat as weak/dead end until a zone or allocator is identified.",
+      "source": "ELF malloc_type @0xffffffff8242c860; ELF zcreate scan (no match)",
+      "confidence": "low"
+    },
+    {
+      "name": "unpcb",
+      "family": "unix",
+      "allocator": "UMA",
+      "zone": "0xffffffff83de4a50",
+      "tag": null,
+      "size": "0xf0",
+      "size_dec": 240,
+      "bucket": null,
+      "flags": "0x0",
+      "zero_on_alloc": false,
+      "user_bytes": "no",
+      "reclaimable": "no",
+      "overlap": [],
+      "notes": "Dedicated UMA zone; AF_UNIX PCB state kernel-initialised.",
+      "source": "ELF zcreate @0xffffffff80b99d2e; subagent_ifioctl_audit.md:996",
+      "confidence": "high"
+    },
+    {
+      "name": "pipe",
+      "family": "pipe",
+      "allocator": "UMA",
+      "zone": "0xffffffff83cb02f0",
+      "tag": null,
+      "size": "0x238",
+      "size_dec": 568,
+      "bucket": null,
+      "flags": "0x0",
+      "zero_on_alloc": false,
+      "user_bytes": "no",
+      "reclaimable": "no",
+      "overlap": [],
+      "notes": "Dedicated UMA zone; kernel-initialised.",
+      "source": "ELF zcreate @0xffffffff80a118fb; subagent_uaf_field_frees.md:194",
+      "confidence": "high"
+    }
+  ],
+  "buckets": [
+    {
+      "zone": 16,
+      "request_min": 0,
+      "request_max": 14,
+      "known_freed_objects": [],
+      "user_controlled_sources": [
+        "mount path 0x10 (cap-gated)",
+        "cpuset_setaffinity 8..0x10",
+        "small M_TEMP 0xb/0x10"
+      ],
+      "notes": "Zone item size 14, named '16'. Requests 15+ go to 32.",
+      "confidence": "high"
+    },
+    {
+      "zone": 32,
+      "request_min": 15,
+      "request_max": 30,
+      "known_freed_objects": [
+        "namedobj record 0x18",
+        "AIO pointer array n=3 (0x18)",
+        "budget array n=1 (0x18)"
+      ],
+      "user_controlled_sources": [
+        "copyinstr names (<=0x1e)",
+        "small M_TEMP"
+      ],
+      "notes": "namedobj record lands here; 0x20 names do NOT (they go to 64).",
+      "confidence": "high"
+    },
+    {
+      "zone": 64,
+      "request_min": 31,
+      "request_max": 62,
+      "known_freed_objects": [
+        "AIO object 0x30",
+        "AIO info 0x30",
+        "AIO descriptor n=1 0x28",
+        "evf/osem/namedobj/budget names 0x20",
+        "budget array n=2 0x30"
+      ],
+      "user_controlled_sources": [
+        "AIO descriptor copyin n=1 (0x28)",
+        "copyinstr names 0x20",
+        "M_TEMP ~0x38..0x3e"
+      ],
+      "notes": "Exact 0x20 (32) and 0x40 (64) requests fall outside this class: 32 ->64, 64 ->128.",
+      "confidence": "high"
+    },
+    {
+      "zone": 128,
+      "request_min": 63,
+      "request_max": 126,
+      "known_freed_objects": [
+        "AIO qe 0x58",
+        "AIO reqhdr 0x58",
+        "evf object 0x58",
+        "osem object 0x60",
+        "budget object 0x48",
+        "kqueue hrt hook 0x68",
+        "mdbg object 0x58"
+      ],
+      "user_controlled_sources": [
+        "IPv6 option len 64..126",
+        "IP_MSFILTER 120 bytes",
+        "SCM_RIGHTS filedescent 0x60",
+        "mount 0x58 (cap-gated)",
+        "M_TEMP 0x70"
+      ],
+      "notes": "Primary reclaim bucket for Prolapse qe/evf/osem/budget/hook. Exact 128-byte allocations do NOT land here (they go to 256); use 120 or 96..126.",
+      "confidence": "high"
+    },
+    {
+      "zone": 256,
+      "request_min": 127,
+      "request_max": 254,
+      "known_freed_objects": [
+        "ip6_pktopts 0xd0",
+        "mdbg ctx 0xd8"
+      ],
+      "user_controlled_sources": [
+        "full 128-byte IP_MSFILTER source list",
+        "IPv6 option len 127..254",
+        "M_TEMP 0xd8 and other 127..254-byte buffers (an exact 0x100 request goes to 512)"
+      ],
+      "notes": "ip6_pktopts 0xd0 is only partially user-shaped; option sub-buffers are fully user-copied.",
+      "confidence": "high"
+    },
+    {
+      "zone": 512,
+      "request_min": 255,
+      "request_max": 510,
+      "known_freed_objects": [
+        "kqueue 0x128",
+        "cred 0x168"
+      ],
+      "user_controlled_sources": [
+        "setsockopt optname 0x1000: exactly 0x100 (256) bytes",
+        "kqueue name 0x1f at +0xf8 (partial)",
+        "0x140 arrays"
+      ],
+      "notes": "kqueue object's real class is 512, not the '320' claimed in some reports.",
+      "confidence": "high"
+    },
+    {
+      "zone": 1024,
+      "request_min": 511,
+      "request_max": 1022,
+      "known_freed_objects": [],
+      "user_controlled_sources": [
+        "M_TEMP and path buffers with request 511..1022 (an exact 0x400 request goes to 2048)",
+        "0x1ff..0x3fe M_TEMP"
+      ],
+      "notes": "A 0x400 (1024) request does NOT land here; zone 1024 max request is 1022. 0x400 ->2048.",
+      "confidence": "high"
+    },
+    {
+      "zone": 2048,
+      "request_min": 1023,
+      "request_max": 2046,
+      "known_freed_objects": [
+        "mdbg 0x480 (1152) buffers",
+        "0x400 path buffers",
+        "0x500 fsctrl path"
+      ],
+      "user_controlled_sources": [
+        "mdbg_service 0x480 copyin",
+        "M_TEMP 0x400..0x7fe"
+      ],
+      "notes": "0x480 is 2048, not the '1152' class claimed in some reports.",
+      "confidence": "high"
+    },
+    {
+      "zone": 4096,
+      "request_min": 2047,
+      "request_max": 4094,
+      "known_freed_objects": [],
+      "user_controlled_sources": [
+        "M_TEMP 0x800..0xffe"
+      ],
+      "notes": "0x1000 (4096) request goes to 8192 because max request for zone 4096 is 4094.",
+      "confidence": "high"
+    },
+    {
+      "zone": 8192,
+      "request_min": 4095,
+      "request_max": 8190,
+      "known_freed_objects": [
+        "M_TEMP 0x1000 buffers (actually 8192)"
+      ],
+      "user_controlled_sources": [
+        "mdbg_service 0x1000 copyin",
+        "0x2000? (8192 ->16384)"
+      ],
+      "notes": "0x1000 buffers live here, not in 4096.",
+      "confidence": "high"
+    },
+    {
+      "zone": 16384,
+      "request_min": 8191,
+      "request_max": 16382,
+      "known_freed_objects": [
+        "0x2000 / 0x2400 M_TEMP"
+      ],
+      "user_controlled_sources": [
+        "M_TEMP 0x2000..0x3ffe"
+      ],
+      "notes": "0x4000 (16384) request goes to 32768.",
+      "confidence": "high"
+    },
+    {
+      "zone": 32768,
+      "request_min": 16383,
+      "request_max": 32766,
+      "known_freed_objects": [
+        "0x4000 M_TEMP"
+      ],
+      "user_controlled_sources": [
+        "M_TEMP 0x4000..0x7ffe"
+      ],
+      "notes": "0x8000 (32768) request goes to 65536.",
+      "confidence": "high"
+    },
+    {
+      "zone": 65536,
+      "request_min": 32767,
+      "request_max": 65536,
+      "known_freed_objects": [
+        "0x8000 / 0x10000 M_TEMP"
+      ],
+      "user_controlled_sources": [
+        "M_TEMP 0x8000..0x10000"
+      ],
+      "notes": "Last kmem zone; 0x10000 exactly fits.",
+      "confidence": "high"
+    },
+    {
+      "zone": "large",
+      "request_min": 65537,
+      "request_max": null,
+      "known_freed_objects": [
+        "0x20018 mdbg M_TEMP",
+        "0x80000 mdbg M_TEMP"
+      ],
+      "user_controlled_sources": [
+        "M_TEMP >0x10000"
+      ],
+      "notes": "Above kmem_zmax: uma_large_malloc rounds to page size; not a kmem zone/bucket.",
+      "confidence": "high"
+    }
+  ],
+  "notes": [
+    "Scope: PS5 14.00 (J03984597, dump/kernel_1400/kernel_1400.elf). Confidence legend: high = direct ELF instruction/table evidence; medium = decomp/report inference; low = unresolved or contradictory. Local-only; no hardware test in this pass.",
+    "Bucket model used here is the actual kernel malloc(9) table at 0xffffffff82e3c380, not the generic 8/16/32/48/64/80/96/112/128 list. The 13 kmem zones are named 16,32,64,128,256,512,1024,2048,4096,8192,16384,32768,65536, and their stored max request size is zone_size-2 (14,30,62,126,254,510,...). Lookup: 'bVar1 = (&DAT_ffffffff8400b460)[size]' in /tmp/opencode/decomp1400/ffffffff80e314c0.c:71; table built at 0xffffffff80e32460-0xffffffff80e3254d.",
+    "Consequence: exact powers of two move up one class. 0x20->64, 0x40->128, 0x80->256, 0x100->512, 0x400->2048 (0x400=1024 >1022), 0x1000->8192 (4096 >4094). 0x58/0x60/0x68/0x48 ->128; 0xd0 ->256; 0x128/0x168 ->512; 0x480 ->2048. This contradicts several earlier reports that used 96/320/1152 as bucket sizes; those labels are request sizes, not kmem zones.",
+    "The most important boundary for the Prolapse qe (0x58 ->128) is that a 128-byte IP_MSFILTER allocation lands in 256, not 128. A 120-byte IPv6 option (or any 63..126-byte user copyin) is in the same zone as qe/evf/osem/budget/hook.",
+    "UMA zone flags: 0x20 = UMA_ZONE_ZINIT (zero on alloc, the UMA analogue of M_ZERO); 0x400 = UMA_ZONE_UNMANAGED; 0x420 is the common ZINIT|UNMANAGED combination used by socket/PROC/THREAD/VM OBJECT. 0x0 means no zone-level zeroing; individual uma_zalloc flags may still include M_ZERO (0x100).",
+    "Malloc flags: 0x102 = M_WAITOK|M_ZERO; 0x2 = M_WAITOK without zero. 0x8002 (namedobj) includes M_WAITOK but not M_ZERO: the record +0x10 stays uninitialised, which confirms it.",
+    "socket is a hard dead end for byte reclaim: dedicated 0x568 UMA zone, ZINIT zero, only another socket can reuse the slot, and close(B) clears A.so_peer before the notify use (pivot_findings.md:645-680). The netcontrol peer UAF is a crash/DoS lane, not a controlled overlap.",
+    "knote is a hard dead end for arbitrary-byte reclaim: dedicated 0x80 UMA zone, kernel-initialised, and user controls only kn_sdata at +0x58. The useful kqueue object is the separate 0x68 malloc hrt hook (128 bucket), not the knote.",
+    "bvmop is a UMA zone (0x28), not a malloc bucket. A general 0x28 user malloc cannot reclaim it. The batch_map op-4 ABA is nonetheless reclaimable by another op-4 node because the 0x20-byte descriptor is copyin'd to node+8; this is same-zone reclaim only.",
+    "The Sony AIO UMA zones (AIO 0xe0, AIOCB 0x230, AIOP 0x20, AIOL 0x80, AIOLIO 0x118) are distinct from the Prolapse AIO malloc objects (m_aio_* 0x28/0x30/0x58). Do not mix them when reasoning about qe reuse.",
+    "ip6_pktopts (0xd0, 256 bucket) is only partially user-shaped (kernel parses fields after a 0xd0 memset). The fully user-controlled objects are its variable-length option sub-buffers, malloc(len, M_IP6OPT, M_NOWAIT) + bcopy.",
+    "mbuf clusters and NAMEI buffers are user-content-bearing UMA zones, so a same-zone UAF can be refilled (packet payload / path text), but they cannot reclaim general-malloc objects and general-malloc sprays cannot reclaim them.",
+    "Weak/missing evidence: (1) vm_page has a malloc_type but no identified UMA zone or allocator; treat as unknown/dead. (2) Dynamic filedesc (M_FILEDESC) object size was not resolved; filedesc0 0x468 is the embedded initial table only. (3) The 115 uma_zcreate calls include a few dynamic/register-passed names (e.g. 0xffffffff80582f0a, 0xffffffff807f4bf9) that were not resolved; they are unlikely to be WebContent reclaim targets but are a gap. (4) mbuf 256/512/1024/2048/4096 data zones mentioned in some FreeBSD-derived reports were not found as named zcreate zones; only 0x100, 0x800, 0x2000, 0x2400, 0x4000 were confirmed. (5) The kqueue hrt hook report says M_WAITOK|M_ZERO, but the allocation at 0xffffffff8051f818-29 uses edx=2 (M_WAITOK only); the body is not zeroed.",
+    "The kqueue hrt hook UAF is timing-gated (taskqueue worker must not have run before detach). The AIO qe ABA is the stronger deterministic read/write primitive, but its trigger is race/sx-barging sensitive; both are in the 128 bucket and share the same reclaim sprays.",
+    "No zone or object in this map was tested on hardware in this pass; all claims are static (ELF/decomp/report) except where a report explicitly cites a probe. Confidence reflects instruction-level evidence, not runtime success.",
+    "IPv6 option sub-buffer lengths are constrained to multiples of 8 by len == (ip6h_len+1)*8. Use 120 (not 128) to land in the 128 zone, 56 for 64, 24 for 32, 248 for 256, 504 for 512."
+  ]
+}

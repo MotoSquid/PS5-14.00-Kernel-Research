@@ -1,0 +1,19 @@
+import csv, collections
+rows=list(csv.DictReader(open('./dump/ghidra_out/syscall_reach_offline.csv')))
+by=collections.defaultdict(list)
+for r in rows: by[(int(r['num']),r['name'],r['handler'])].append(r)
+interesting={'copyin','copyinstr','copyout','malloc','uma_zalloc','bcopy','memcpy','realloc','free'}
+out=[]
+for (num,name,handler),rs in by.items():
+    h=[r for r in rs if r['depth']=='0']
+    if not h: continue
+    h=h[0]
+    hh=set(h['helper_calls'].split(';')) if h['helper_calls'] else set()
+    allh=set()
+    for r in rs:
+        if r['helper_calls']: allh |= set(r['helper_calls'].split(';'))
+    score = len(hh & interesting)*3 + len(allh & {'copyin','copyinstr'})*2
+    out.append((score,num,name,handler,h['size'],','.join(sorted(hh)),len(rs),','.join(sorted(allh))))
+out.sort(reverse=True)
+for o in out[:70]:
+    print('%3d %4d %-28s %s sz=%-5s H=%s rows=%d all=%s'%o)

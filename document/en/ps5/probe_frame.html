@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <title>PS5 Galberik Userland</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+
+      #console {
+        height: 100%;
+        margin: 0;
+        padding: 20px;
+        font-size: 12px;
+        overflow: auto;
+        box-sizing: border-box;
+        font-family: 'Lucida Console', 'Courier New', 'Menlo', monospace;
+        background-color: #131416;
+        color: #c1c2c5;
+      }
+    </style>
+  </head>
+  <body>
+    <pre id="console"></pre>
+    <!-- POC plan selection. payload.js is the clean base chain; probes are
+         selected explicitly for a probe session. -->
+    <script>
+      window.PAIR_VARIANT = '1700';
+      // Cross-origin iframe sibling test: native getpid in top vs frame.
+      window.POC_ROUNDS = 2;
+      window.POC_SCRIPT = 'payload.probe541.js';
+      // APNG probe mode is closed; base chain is the default.
+      window.APNG_PROBE = false;
+      window.APNG_GROOM = false;
+    </script>
+    <!-- Cache-bust the entry point: the Guide caches repeated asset URLs. -->
+    <script>
+      if (window.APNG_PROBE) {
+        window.location.replace(window.APNG_GROOM ? 'probe_apng_groom.html' : 'probe_apng_rgb.html');
+      } else {
+        (function () {
+          const script = document.createElement('script');
+          script.src = 'src/main.js?v=' + Date.now();
+          script.async = false;
+          document.body.appendChild(script);
+          if (location.search.indexOf('frame=1') === -1) {
+            // Same host, different port = different origin; needs a second
+            // server: python3 host.py --port 8443 --no-dns
+            const f = document.createElement('iframe');
+            f.name = 'frame';
+            f.src = 'https://manuals.playstation.net:8443/document/en/ps5/probe_frame.html?frame=1';
+            f.style.width = '1px';
+            f.style.height = '1px';
+            document.body.appendChild(f);
+          }
+        })();
+      }
+    </script>
+  </body>
+</html>

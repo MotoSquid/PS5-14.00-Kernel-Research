@@ -1,0 +1,548 @@
+{
+ "part": 2,
+ "functions": [
+  "ffffffff80b03820",
+  "ffffffff807e78a0",
+  "ffffffff8085bbd0",
+  "ffffffff806f59a0",
+  "ffffffff80738e10",
+  "ffffffff80739fd0",
+  "ffffffff807e79a0",
+  "ffffffff8084f390",
+  "ffffffff8098ff70",
+  "ffffffff80a4c640",
+  "ffffffff80b2b760",
+  "ffffffff80cec8b0",
+  "ffffffff80dd80a0",
+  "ffffffff80e6c8e0"
+ ],
+ "rows": [
+  {
+   "func": "ffffffff80b03820",
+   "alloc_line": 41,
+   "alloc_kind": "malloc",
+   "alloc_size": "0x70",
+   "alloc_type": "&DAT_ffffffff8278ee30",
+   "alloc_flags": "0x102",
+   "alloc_dst": "plVar10",
+   "alloc_text": "plVar10 = (long *)FUN_ffffffff80e314c0(0x70,&DAT_ffffffff8278ee30,0x102);",
+   "copies": [
+    {
+     "line": 72,
+     "kind": "copyinstr",
+     "dest": "uVar12",
+     "len": "0xb",
+     "text": "local_3c = FUN_ffffffff80461530(uVar13,uVar12,0xb,&local_48);"
+    }
+   ],
+   "syscalls": [],
+   "depth": -1,
+   "func_size": 1369,
+   "reachable": false,
+   "is_primitive": false
+  },
+  {
+   "func": "ffffffff80b03820",
+   "alloc_line": 42,
+   "alloc_kind": "malloc",
+   "alloc_size": "0x48",
+   "alloc_type": "&DAT_ffffffff8278ee30",
+   "alloc_flags": "0x102",
+   "alloc_dst": "lVar11",
+   "alloc_text": "lVar11 = FUN_ffffffff80e314c0(0x48,&DAT_ffffffff8278ee30,0x102);",
+   "copies": [
+    {
+     "line": 72,
+     "kind": "copyinstr",
+     "dest": "uVar12",
+     "len": "0xb",
+     "text": "local_3c = FUN_ffffffff80461530(uVar13,uVar12,0xb,&local_48);"
+    }
+   ],
+   "syscalls": [],
+   "depth": -1,
+   "func_size": 1369,
+   "reachable": false,
+   "is_primitive": false
+  },
+  {
+   "func": "ffffffff80b03820",
+   "alloc_line": 44,
+   "alloc_kind": "malloc",
+   "alloc_size": "0x38",
+   "alloc_type": "&DAT_ffffffff8278ee30",
+   "alloc_flags": "0x102",
+   "alloc_dst": "lVar11",
+   "alloc_text": "lVar11 = FUN_ffffffff80e314c0(0x38,&DAT_ffffffff8278ee30,0x102);",
+   "copies": [
+    {
+     "line": 72,
+     "kind": "copyinstr",
+     "dest": "uVar12",
+     "len": "0xb",
+     "text": "local_3c = FUN_ffffffff80461530(uVar13,uVar12,0xb,&local_48);"
+    }
+   ],
+   "syscalls": [],
+   "depth": -1,
+   "func_size": 1369,
+   "reachable": false,
+   "is_primitive": false
+  },
+  {
+   "func": "ffffffff80b03820",
+   "alloc_line": 46,
+   "alloc_kind": "malloc",
+   "alloc_size": "0x20",
+   "alloc_type": "&DAT_ffffffff8278ee30",
+   "alloc_flags": "0x102",
+   "alloc_dst": "lVar11",
+   "alloc_text": "lVar11 = FUN_ffffffff80e314c0(0x20,&DAT_ffffffff8278ee30,0x102);",
+   "copies": [
+    {
+     "line": 72,
+     "kind": "copyinstr",
+     "dest": "uVar12",
+     "len": "0xb",
+     "text": "local_3c = FUN_ffffffff80461530(uVar13,uVar12,0xb,&local_48);"
+    }
+   ],
+   "syscalls": [],
+   "depth": -1,
+   "func_size": 1369,
+   "reachable": false,
+   "is_primitive": false
+  },
+  {
+   "func": "ffffffff80b03820",
+   "alloc_line": 68,
+   "alloc_kind": "malloc",
+   "alloc_size": "0xb",
+   "alloc_type": "&DAT_ffffffff8278ee30",
+   "alloc_flags": "0x102",
+   "alloc_dst": "uVar12",
+   "alloc_text": "uVar12 = FUN_ffffffff80e314c0(0xb,&DAT_ffffffff8278ee30,0x102);",
+   "copies": [
+    {
+     "line": 72,
+     "kind": "copyinstr",
+     "dest": "uVar12",
+     "len": "0xb",
+     "text": "local_3c = FUN_ffffffff80461530(uVar13,uVar12,0xb,&local_48);"
+    }
+   ],
+   "syscalls": [],
+   "depth": -1,
+   "func_size": 1369,
+   "reachable": false,
+   "is_primitive": false
+  },
+  {
+   "func": "ffffffff807e78a0",
+   "alloc_line": 13,
+   "alloc_kind": "malloc",
+   "alloc_size": "0x18",
+   "alloc_type": "&DAT_ffffffff81d28f50",
+   "alloc_flags": "0x102",
+   "alloc_dst": "param_1",
+   "alloc_text": "param_1 = FUN_ffffffff80e314c0(0x18,&DAT_ffffffff81d28f50,0x102);",
+   "copies": [
+    {
+     "line": 25,
+     "kind": "copyinstr",
+     "dest": "puVar3 + 1",
+     "len": "(long)param_4",
+     "text": "uVar2 = FUN_ffffffff80461530(param_3,puVar3 + 1,(long)param_4,0);"
+    }
+   ],
+   "syscalls": [
+    "mount"
+   ],
+   "depth": 1,
+   "func_size": 215,
+   "reachable": true,
+   "is_primitive": false
+  },
+  {
+   "func": "ffffffff807e78a0",
+   "alloc_line": 21,
+   "alloc_kind": "malloc",
+   "alloc_size": "(long)param_4 + 8",
+   "alloc_type": "&DAT_ffffffff81d28f50",
+   "alloc_flags": "0x102",
+   "alloc_dst": "puVar3",
+   "alloc_text": "puVar3 = (undefined8 *)FUN_ffffffff80e314c0((long)param_4 + 8,&DAT_ffffffff81d28f50,0x102);",
+   "copies": [
+    {
+     "line": 25,
+     "kind": "copyinstr",
+     "dest": "puVar3 + 1",
+     "len": "(long)param_4",
+     "text": "uVar2 = FUN_ffffffff80461530(param_3,puVar3 + 1,(long)param_4,0);"
+    }
+   ],
+   "syscalls": [
+    "mount"
+   ],
+   "depth": 1,
+   "func_size": 215,
+   "reachable": true,
+   "is_primitive": false
+  },
+  {
+   "func": "ffffffff8085bbd0",
+   "alloc_line": 267,
+   "alloc_kind": "malloc",
+   "alloc_size": "(ulong)local_1b8 << 3",
+   "alloc_type": "&DAT_ffffffff82e3cb40",
+   "alloc_flags": "0x102",
+   "alloc_dst": "lVar8",
+   "alloc_text": "lVar8 = FUN_ffffffff80e314c0((ulong)local_1b8 << 3,&DAT_ffffffff82e3cb40,0x102);",
+   "copies": [
+    {
+     "line": 271,
+     "kind": "copyin",
+     "dest": "lVar8",
+     "len": "uVar7 << 3",
+     "text": "iVar5 = FUN_ffffffff80460eb0(puVar9,lVar8,uVar7 << 3);"
+    },
+    {
+     "line": 595,
+     "kind": "copyinstr",
+     "dest": "lVar8",
+     "len": "0x400",
+     "text": "local_1d0 = FUN_ffffffff80461530(puVar9,lVar8,0x400,0);"
+    }
+   ],
+   "syscalls": [
+    "workspace_ctrl"
+   ],
+   "depth": 0,
+   "func_size": 9605,
+   "reachable": true,
+   "is_primitive": false
+  },
+  {
+   "func": "ffffffff8085bbd0",
+   "alloc_line": 592,
+   "alloc_kind": "malloc",
+   "alloc_size": "0x400",
+   "alloc_type": "&DAT_ffffffff82e3cb40",
+   "alloc_flags": "2",
+   "alloc_dst": "lVar8",
+   "alloc_text": "lVar8 = FUN_ffffffff80e314c0(0x400,&DAT_ffffffff82e3cb40,2);",
+   "copies": [
+    {
+     "line": 271,
+     "kind": "copyin",
+     "dest": "lVar8",
+     "len": "uVar7 << 3",
+     "text": "iVar5 = FUN_ffffffff80460eb0(puVar9,lVar8,uVar7 << 3);"
+    },
+    {
+     "line": 595,
+     "kind": "copyinstr",
+     "dest": "lVar8",
+     "len": "0x400",
+     "text": "local_1d0 = FUN_ffffffff80461530(puVar9,lVar8,0x400,0);"
+    }
+   ],
+   "syscalls": [
+    "workspace_ctrl"
+   ],
+   "depth": 0,
+   "func_size": 9605,
+   "reachable": true,
+   "is_primitive": false
+  },
+  {
+   "func": "ffffffff806f59a0",
+   "alloc_line": 39,
+   "alloc_kind": "malloc",
+   "alloc_size": "uVar5",
+   "alloc_type": "&DAT_ffffffff81d0cfb0",
+   "alloc_flags": "2",
+   "alloc_dst": "puVar4",
+   "alloc_text": "puVar4 = (undefined4 *)FUN_ffffffff80e314c0(uVar5,&DAT_ffffffff81d0cfb0,2);",
+   "copies": [
+    {
+     "line": 53,
+     "kind": "copyin",
+     "dest": "puVar4",
+     "len": "uVar5",
+     "text": "uVar3 = FUN_ffffffff80460eb0(uVar1,puVar4,uVar5);"
+    }
+   ],
+   "syscalls": [
+    "ioctl"
+   ],
+   "depth": 0,
+   "func_size": 505,
+   "reachable": true,
+   "is_primitive": false
+  },
+  {
+   "func": "ffffffff80738e10",
+   "alloc_line": 18,
+   "alloc_kind": "malloc",
+   "alloc_size": "uVar5",
+   "alloc_type": "&DAT_ffffffff81d0f030",
+   "alloc_flags": "2",
+   "alloc_dst": "puVar4",
+   "alloc_text": "puVar4 = (undefined1 *)FUN_ffffffff80e314c0(uVar5,&DAT_ffffffff81d0f030,2);",
+   "copies": [
+    {
+     "line": 20,
+     "kind": "copyin",
+     "dest": "puVar4",
+     "len": "uVar5",
+     "text": "iVar3 = FUN_ffffffff80460eb0(uVar2,puVar4,uVar5);"
+    }
+   ],
+   "syscalls": [
+    "bind"
+   ],
+   "depth": 0,
+   "func_size": 173,
+   "reachable": true,
+   "is_primitive": false
+  },
+  {
+   "func": "ffffffff80739fd0",
+   "alloc_line": 18,
+   "alloc_kind": "malloc",
+   "alloc_size": "uVar5",
+   "alloc_type": "&DAT_ffffffff81d0f030",
+   "alloc_flags": "2",
+   "alloc_dst": "puVar4",
+   "alloc_text": "puVar4 = (undefined1 *)FUN_ffffffff80e314c0(uVar5,&DAT_ffffffff81d0f030,2);",
+   "copies": [
+    {
+     "line": 20,
+     "kind": "copyin",
+     "dest": "puVar4",
+     "len": "uVar5",
+     "text": "iVar3 = FUN_ffffffff80460eb0(uVar2,puVar4,uVar5);"
+    }
+   ],
+   "syscalls": [
+    "connectat"
+   ],
+   "depth": 0,
+   "func_size": 172,
+   "reachable": true,
+   "is_primitive": false
+  },
+  {
+   "func": "ffffffff807e79a0",
+   "alloc_line": 30,
+   "alloc_kind": "malloc",
+   "alloc_size": "0x58",
+   "alloc_type": "&DAT_ffffffff82e3cb40",
+   "alloc_flags": "2",
+   "alloc_dst": "uVar6",
+   "alloc_text": "uVar6 = FUN_ffffffff80e314c0(0x58,&DAT_ffffffff82e3cb40,2);",
+   "copies": [
+    {
+     "line": 33,
+     "kind": "copyinstr",
+     "dest": "uVar6",
+     "len": "0x58",
+     "text": "uVar4 = FUN_ffffffff80461530(uVar1,uVar6,0x58,0);"
+    }
+   ],
+   "syscalls": [
+    "unmount"
+   ],
+   "depth": 0,
+   "func_size": 825,
+   "reachable": true,
+   "is_primitive": false
+  },
+  {
+   "func": "ffffffff8084f390",
+   "alloc_line": 166,
+   "alloc_kind": "malloc",
+   "alloc_size": "0x20",
+   "alloc_type": "&DAT_ffffffff8242e630",
+   "alloc_flags": "0x102",
+   "alloc_dst": "puVar8",
+   "alloc_text": "puVar8 = (undefined *)FUN_ffffffff80e314c0(0x20,&DAT_ffffffff8242e630,0x102);",
+   "copies": [
+    {
+     "line": 170,
+     "kind": "copyinstr",
+     "dest": "puVar8",
+     "len": "0x20",
+     "text": "local_cc = FUN_ffffffff80461530(param_1,puVar8,0x20,0);"
+    }
+   ],
+   "syscalls": [
+    "apr_ctrl"
+   ],
+   "depth": 2,
+   "func_size": 14197,
+   "reachable": true,
+   "is_primitive": false
+  },
+  {
+   "func": "ffffffff8098ff70",
+   "alloc_line": 12,
+   "alloc_kind": "malloc",
+   "alloc_size": "param_2 << 4",
+   "alloc_type": "&DAT_ffffffff81d0cf30",
+   "alloc_flags": "2",
+   "alloc_dst": "uVar2",
+   "alloc_text": "uVar2 = FUN_ffffffff80e314c0(param_2 << 4,&DAT_ffffffff81d0cf30,2);",
+   "copies": [
+    {
+     "line": 15,
+     "kind": "copyin",
+     "dest": "uVar2",
+     "len": "param_2 << 4",
+     "text": "iVar1 = FUN_ffffffff80460eb0(param_1,uVar2,param_2 << 4);"
+    }
+   ],
+   "syscalls": [
+    "recvmsg",
+    "sendmsg"
+   ],
+   "depth": 1,
+   "func_size": 163,
+   "reachable": true,
+   "is_primitive": false
+  },
+  {
+   "func": "ffffffff80a4c640",
+   "alloc_line": 30,
+   "alloc_kind": "malloc",
+   "alloc_size": "*(long *)(param_2 + 6)",
+   "alloc_type": "&DAT_ffffffff82e3cb40",
+   "alloc_flags": "0x102",
+   "alloc_dst": "puVar10",
+   "alloc_text": "puVar10 = (ulong *)FUN_ffffffff80e314c0(*(long *)(param_2 + 6),&DAT_ffffffff82e3cb40,0x102);",
+   "copies": [
+    {
+     "line": 34,
+     "kind": "copyin",
+     "dest": "puVar10",
+     "len": "uVar2",
+     "text": "iVar7 = FUN_ffffffff80460eb0(uVar3,puVar10,uVar2);"
+    }
+   ],
+   "syscalls": [
+    "cpuset_setaffinity"
+   ],
+   "depth": 1,
+   "func_size": 1155,
+   "reachable": true,
+   "is_primitive": false
+  },
+  {
+   "func": "ffffffff80b2b760",
+   "alloc_line": 11,
+   "alloc_kind": "malloc",
+   "alloc_size": "0x400",
+   "alloc_type": "&DAT_ffffffff82792580",
+   "alloc_flags": "2",
+   "alloc_dst": "uVar3",
+   "alloc_text": "uVar3 = FUN_ffffffff80e314c0(0x400,&DAT_ffffffff82792580,2);",
+   "copies": [
+    {
+     "line": 14,
+     "kind": "copyinstr",
+     "dest": "uVar3",
+     "len": "0x400",
+     "text": "iVar2 = FUN_ffffffff80461530(uVar1,uVar3,0x400,0);"
+    }
+   ],
+   "syscalls": [
+    "physhm_unlink"
+   ],
+   "depth": 0,
+   "func_size": 208,
+   "reachable": true,
+   "is_primitive": false
+  },
+  {
+   "func": "ffffffff80cec8b0",
+   "alloc_line": 25,
+   "alloc_kind": "malloc",
+   "alloc_size": "0x20",
+   "alloc_type": "&DAT_ffffffff82aca850",
+   "alloc_flags": "0x8002",
+   "alloc_dst": "uVar6",
+   "alloc_text": "uVar6 = FUN_ffffffff80e314c0(0x20,&DAT_ffffffff82aca850,0x8002);",
+   "copies": [
+    {
+     "line": 28,
+     "kind": "copyinstr",
+     "dest": "uVar6",
+     "len": "0x20",
+     "text": "iVar4 = FUN_ffffffff80461530(lVar2,uVar6,0x20,0);"
+    }
+   ],
+   "syscalls": [
+    "namedobj_create"
+   ],
+   "depth": 0,
+   "func_size": 381,
+   "reachable": true,
+   "is_primitive": false
+  },
+  {
+   "func": "ffffffff80dd80a0",
+   "alloc_line": 31,
+   "alloc_kind": "malloc",
+   "alloc_size": "0x20",
+   "alloc_type": "&DAT_ffffffff82e34220",
+   "alloc_flags": "2",
+   "alloc_dst": "uVar6",
+   "alloc_text": "uVar6 = FUN_ffffffff80e314c0(0x20,&DAT_ffffffff82e34220,2);",
+   "copies": [
+    {
+     "line": 34,
+     "kind": "copyinstr",
+     "dest": "uVar6",
+     "len": "0x20",
+     "text": "iVar4 = FUN_ffffffff80461530(lVar2,uVar6,0x20,0);"
+    }
+   ],
+   "syscalls": [
+    "evf_create"
+   ],
+   "depth": 0,
+   "func_size": 620,
+   "reachable": true,
+   "is_primitive": false
+  },
+  {
+   "func": "ffffffff80e6c8e0",
+   "alloc_line": 15,
+   "alloc_kind": "malloc",
+   "alloc_size": "0x400",
+   "alloc_type": "&DAT_ffffffff82e3cb40",
+   "alloc_flags": "2",
+   "alloc_dst": "pbVar4",
+   "alloc_text": "pbVar4 = (byte *)FUN_ffffffff80e314c0(0x400,&DAT_ffffffff82e3cb40,2);",
+   "copies": [
+    {
+     "line": 26,
+     "kind": "copyinstr",
+     "dest": "pbVar4 + lVar6",
+     "len": "0x400 - lVar6",
+     "text": "iVar3 = FUN_ffffffff80461530(uVar2,pbVar4 + lVar6,0x400 - lVar6,0);"
+    }
+   ],
+   "syscalls": [
+    "ksem_unlink"
+   ],
+   "depth": 0,
+   "func_size": 310,
+   "reachable": true,
+   "is_primitive": false
+  }
+ ],
+ "decomp_dir": "/tmp/opencode/decomp1400",
+ "instructions": "research/reclaim_work/README.md"
+}

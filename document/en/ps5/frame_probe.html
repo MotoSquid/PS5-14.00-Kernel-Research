@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>frame probe</title></head>
+  <body>
+    <pre id="c"></pre>
+    <script>
+      (function () {
+        try {
+          fetch('/beacon/frame_alive?port=' + location.port, {
+            method: 'POST', mode: 'no-cors', body: 'alive'
+          }).catch(function () {});
+        } catch (e) {}
+        document.getElementById('c').textContent = 'frame scripts ran';
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,3484 @@
+[
+ {
+  "id": "KR-001",
+  "name": "IP_MSFILTER source vector (IPv4)",
+  "category": "network",
+  "reclaim_class": "transient",
+  "func": "ffffffff80b1c170",
+  "handler": "inp_setmoptions",
+  "site_line": null,
+  "alloc_kind": "malloc",
+  "alloc_size": "nsrcs * 0x80",
+  "size_class": "0x80-0x4000",
+  "type_tag": "",
+  "flags": "M_NOWAIT",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "nsrcs * 0x80",
+  "copy_max": "16384 (nsrcs <= 0x80)",
+  "persistent": "transient",
+  "freed_by": "end of setsockopt handler",
+  "gates": [
+   "valid ifindex",
+   "valid multicast group",
+   "msfr_nsrcs <= 128",
+   "copyin before group lookup (patched CVE-2026-49412)"
+  ],
+  "reachable_from": [
+   "setsockopt IPPROTO_IP IP_MSFILTER=74",
+   "IP_ADD_SOURCE_MEMBERSHIP=70",
+   "IP_BLOCK_SOURCE etc."
+  ],
+  "overlap": [
+   "128-byte general-malloc objects (0x68 hook -> zone 128)",
+   "0x58 AIO qe -> zone 96"
+  ],
+  "notes": "inp_setmoptions mallocs nsrcs*0x80 and copyins the whole source list; hardware_results.md probe102/103 confirmed the 128-byte kss is real and transient. Function is absent from /tmp/opencode/decomp1400, so reclaim_scan.py never saw it.",
+  "confidence": "high",
+  "scanner_covered": false,
+  "scanner_rows": [],
+  "miss_reason": "function ffffffff80b1c170 is not in the decomp set (3479 files); no row can exist"
+ },
+ {
+  "id": "KR-002",
+  "name": "IPV6_MSFILTER source vector (SET)",
+  "category": "network",
+  "reclaim_class": "transient",
+  "func": "ffffffff80b0f490",
+  "handler": "ip6_setmsfilter",
+  "site_line": null,
+  "alloc_kind": "malloc",
+  "alloc_size": "nsrcs * 0x80",
+  "size_class": "0x80-0x4000",
+  "type_tag": "",
+  "flags": "",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "nsrcs * 0x80",
+  "copy_max": "16384 (nsrcs <= 128)",
+  "persistent": "transient",
+  "freed_by": "end of setsockopt handler",
+  "gates": [
+   "__msfilterreq 0x98 copied first",
+   "nsrcs <= 128",
+   "sources copied before im6o_match_group"
+  ],
+  "reachable_from": [
+   "setsockopt IPPROTO_IPV6 IPV6_MSFILTER=74"
+  ],
+  "overlap": [
+   "128-byte general-malloc objects",
+   "0x58 AIO qe"
+  ],
+  "notes": "CVE-2026-49412 handler. audit_socket_options.md:159: malloc(nsrcs*128), copyin before lookup, patched upstream. Function absent from decomp set.",
+  "confidence": "high",
+  "scanner_covered": false,
+  "scanner_rows": [],
+  "miss_reason": "function ffffffff80b0f490 is not in the decomp set"
+ },
+ {
+  "id": "KR-003",
+  "name": "IPV6_MSFILTER GET source snapshot",
+  "category": "network",
+  "reclaim_class": "transient",
+  "func": "ffffffff80b0df80",
+  "handler": "ip6_getmoptions",
+  "site_line": null,
+  "alloc_kind": "malloc",
+  "alloc_size": "nsrcs * 0x80",
+  "size_class": "0x80-0x4000",
+  "type_tag": "",
+  "flags": "",
+  "user_control": "partial",
+  "copy_kind": "copyout",
+  "copy_len": "nsrcs * 0x80",
+  "copy_max": "16384 (nsrcs clamped to 128)",
+  "persistent": "transient",
+  "freed_by": "after sooptcopyout",
+  "gates": [
+   "nsrcs clamped to 128",
+   "remaining-count guard"
+  ],
+  "reachable_from": [
+   "getsockopt IPPROTO_IPV6 IPV6_MSFILTER=74"
+  ],
+  "overlap": [
+   "transient size-class only; content is kernel-built"
+  ],
+  "notes": "audit_socket_options.md:165-167: malloc(nsrcs*128), walks the RB tree, copyout. Size is caller-influenced but bytes are kernel data, so not a content reclaim.",
+  "confidence": "medium",
+  "scanner_covered": false,
+  "scanner_rows": [],
+  "miss_reason": "function ffffffff80b0df80 not in decomp set; copyout-only anyway"
+ },
+ {
+  "id": "KR-004",
+  "name": "IPV6_HOPOPTS persistent option buffer",
+  "category": "network",
+  "reclaim_class": "persistent",
+  "func": "ffffffff80840970",
+  "handler": "ip6_setpktopt case 0x31",
+  "site_line": null,
+  "alloc_kind": "malloc",
+  "alloc_size": "(ip6h_len+1)*8",
+  "size_class": "0x8-0x800",
+  "type_tag": "M_IP6OPT 0xffffffff8242db90",
+  "flags": "M_NOWAIT (1)",
+  "user_control": "yes",
+  "copy_kind": "bcopy",
+  "copy_len": "same as malloc len",
+  "copy_max": "2048 (header len byte <= 0xff)",
+  "persistent": "until-close",
+  "freed_by": "ip6_clearpktopts 0xffffffff80840380 / ip6_freepcbopts 0xffffffff80840820",
+  "gates": [
+   "PRIV_NETINET_SETHDROPTS (probe175: EPERM from WebContent)",
+   "len == (ip6h_len+1)*8 exactly"
+  ],
+  "reachable_from": [
+   "setsockopt IPPROTO_IPV6 IPV6_HOPOPTS=49",
+   "IPV6_2292HOPOPTS=22 (boolean form)"
+  ],
+  "overlap": [
+   "persistent 128-byte reclaim object",
+   "any general-malloc bucket"
+  ],
+  "notes": "subagent_sockopt_lifetime.md 2.1/2.4: malloc(len,M_IP6OPT) then bcopy of exactly len under inp write lock; freed by clearpktopts. probe175 shows EPERM on retail 14.00.",
+  "confidence": "high",
+  "scanner_covered": false,
+  "scanner_rows": [],
+  "miss_reason": "function ffffffff80840970 is not in the decomp set"
+ },
+ {
+  "id": "KR-005",
+  "name": "IPV6_DSTOPTS persistent option buffer",
+  "category": "network",
+  "reclaim_class": "persistent",
+  "func": "ffffffff80840970",
+  "handler": "ip6_setpktopt case 0x32",
+  "site_line": null,
+  "alloc_kind": "malloc",
+  "alloc_size": "(ip6d_len+1)*8",
+  "size_class": "0x8-0x800",
+  "type_tag": "M_IP6OPT 0xffffffff8242db90",
+  "flags": "M_NOWAIT (1)",
+  "user_control": "yes",
+  "copy_kind": "bcopy",
+  "copy_len": "same as malloc len",
+  "copy_max": "2048",
+  "persistent": "until-close",
+  "freed_by": "ip6_clearpktopts case 0x32 (free at +0xb8)",
+  "gates": [
+   "PRIV_NETINET_SETHDROPTS (EPERM)",
+   "len == (ip6d_len+1)*8"
+  ],
+  "reachable_from": [
+   "setsockopt IPPROTO_IPV6 IPV6_DSTOPTS=50"
+  ],
+  "overlap": [
+   "persistent 128-byte reclaim object"
+  ],
+  "notes": "audit_socket_options.md:151; subagent_sockopt_lifetime.md row 50. Store at pktopt+0xb8.",
+  "confidence": "high",
+  "scanner_covered": false,
+  "scanner_rows": [],
+  "miss_reason": "function ffffffff80840970 not in decomp set"
+ },
+ {
+  "id": "KR-006",
+  "name": "IPV6_RTHDRDSTOPTS persistent option buffer",
+  "category": "network",
+  "reclaim_class": "persistent",
+  "func": "ffffffff80840970",
+  "handler": "ip6_setpktopt case 0x23",
+  "site_line": null,
+  "alloc_kind": "malloc",
+  "alloc_size": "(ip6d_len+1)*8",
+  "size_class": "0x8-0x800",
+  "type_tag": "M_IP6OPT 0xffffffff8242db90",
+  "flags": "M_NOWAIT (1)",
+  "user_control": "yes",
+  "copy_kind": "bcopy",
+  "copy_len": "same as malloc len",
+  "copy_max": "2048",
+  "persistent": "until-close",
+  "freed_by": "ip6_clearpktopts case 0x23 (free at +0x68)",
+  "gates": [
+   "PRIV_NETINET_SETHDROPTS (EPERM)",
+   "len == (ip6d_len+1)*8"
+  ],
+  "reachable_from": [
+   "setsockopt IPPROTO_IPV6 IPV6_RTHDRDSTOPTS=35"
+  ],
+  "overlap": [
+   "persistent 128-byte reclaim object"
+  ],
+  "notes": "audit_socket_options.md:143; subagent_sockopt_lifetime.md row 35.",
+  "confidence": "high",
+  "scanner_covered": false,
+  "scanner_rows": [],
+  "miss_reason": "function ffffffff80840970 not in decomp set"
+ },
+ {
+  "id": "KR-007",
+  "name": "IPV6_RTHDR persistent option buffer",
+  "category": "network",
+  "reclaim_class": "persistent",
+  "func": "ffffffff80840970",
+  "handler": "ip6_setpktopt case 0x33",
+  "site_line": null,
+  "alloc_kind": "malloc",
+  "alloc_size": "(ip6r_len+1)*8",
+  "size_class": "0x8-0x800",
+  "type_tag": "M_IP6OPT 0xffffffff8242db90",
+  "flags": "M_NOWAIT (1)",
+  "user_control": "yes",
+  "copy_kind": "bcopy",
+  "copy_len": "same as malloc len",
+  "copy_max": "2048",
+  "persistent": "until-close",
+  "freed_by": "ip6_clearpktopts case 0x33 (free at +0x70)",
+  "gates": [
+   "PRIV_NETINET_SETHDROPTS (EPERM)",
+   "type 0 only",
+   "len > 0, even",
+   "len/2 == segleft"
+  ],
+  "reachable_from": [
+   "setsockopt IPPROTO_IPV6 IPV6_RTHDR=51"
+  ],
+  "overlap": [
+   "persistent 128-byte reclaim object (the Lapse primitive)"
+  ],
+  "notes": "lapse_analysis.md primitive 3: aliased 62-byte IPv6 rthdr. probe175: set51 = EPERM. Gate is the only blocker.",
+  "confidence": "high",
+  "scanner_covered": false,
+  "scanner_rows": [],
+  "miss_reason": "function ffffffff80840970 not in decomp set"
+ },
+ {
+  "id": "KR-008",
+  "name": "IPV6_PKTINFO persistent 20-byte option",
+  "category": "network",
+  "reclaim_class": "persistent",
+  "func": "ffffffff80840970",
+  "handler": "ip6_setpktopt case 0x2e",
+  "site_line": null,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x14",
+  "size_class": "0x20",
+  "type_tag": "M_IP6OPT 0xffffffff8242db90",
+  "flags": "M_NOWAIT (1)",
+  "user_control": "yes",
+  "copy_kind": "bcopy",
+  "copy_len": "0x14",
+  "copy_max": "0x14",
+  "persistent": "until-close",
+  "freed_by": "ip6_clearpktopts case 0x2e (free at +0x10)",
+  "gates": [
+   "len must equal 0x14",
+   "ifindex <= V_if_index",
+   "multicast address rejected"
+  ],
+  "reachable_from": [
+   "setsockopt IPPROTO_IPV6 IPV6_PKTINFO=46",
+   "IPV6_2292PKTINFO=19"
+  ],
+  "overlap": [
+   "0x20 general-malloc bucket"
+  ],
+  "notes": "Audit table marks option 46 OK (not behind SETHDROPTS). A 20-byte persistent user-byte object in bucket 32.",
+  "confidence": "medium",
+  "scanner_covered": false,
+  "scanner_rows": [],
+  "miss_reason": "function ffffffff80840970 not in decomp set"
+ },
+ {
+  "id": "KR-009",
+  "name": "IPV6_NEXTHOP persistent sockaddr",
+  "category": "network",
+  "reclaim_class": "persistent",
+  "func": "ffffffff80840970",
+  "handler": "ip6_setpktopt case 0x30",
+  "site_line": null,
+  "alloc_kind": "malloc",
+  "alloc_size": "sa_len (0x1c)",
+  "size_class": "0x20",
+  "type_tag": "M_IP6OPT 0xffffffff8242db90",
+  "flags": "M_NOWAIT (1)",
+  "user_control": "yes",
+  "copy_kind": "bcopy",
+  "copy_len": "sa_len == 28",
+  "copy_max": "28",
+  "persistent": "until-close",
+  "freed_by": "ip6_clearpktopts case 0x30 (free +0x20 and +0x18)",
+  "gates": [
+   "PRIV_NETINET_SETHDROPTS",
+   "sa_family == AF_INET6",
+   "sa_len == 28",
+   "unicast only"
+  ],
+  "reachable_from": [
+   "setsockopt IPPROTO_IPV6 IPV6_NEXTHOP=48"
+  ],
+  "overlap": [
+   "0x20 bucket"
+  ],
+  "notes": "subagent_sockopt_lifetime.md row 48; priv-gated.",
+  "confidence": "high",
+  "scanner_covered": false,
+  "scanner_rows": [],
+  "miss_reason": "function ffffffff80840970 not in decomp set"
+ },
+ {
+  "id": "KR-010",
+  "name": "IPv4 IP_OPTIONS mbuf",
+  "category": "network",
+  "reclaim_class": "heap-other-allocator",
+  "func": "ffffffff80bc43e0",
+  "handler": "ip_ctloutput case 1 / ip_pcbopts 0xffffffff80a6b650",
+  "site_line": null,
+  "alloc_kind": "mbuf",
+  "alloc_size": "mbuf + valsize",
+  "size_class": "mbuf (MHLEN 224 data)",
+  "type_tag": "MT_SOOPTS",
+  "flags": "M_WAITOK",
+  "user_control": "yes",
+  "copy_kind": "sooptcopyin",
+  "copy_len": "valsize",
+  "copy_max": "224 (parsed m_len <= 44)",
+  "persistent": "until-close",
+  "freed_by": "in_pcbdetach / IP_OPTIONS replace",
+  "gates": [
+   "valsize <= 224",
+   "m_len % 4 == 0",
+   "m_data+4+m_len < mbuf+0x100",
+   "LSRR/SSRR optlen >= 7"
+  ],
+  "reachable_from": [
+   "setsockopt IPPROTO_IP IP_OPTIONS=1"
+  ],
+  "overlap": [
+   "mbuf zone only; not a general-malloc reclaim"
+  ],
+  "notes": "audit_socket_options.md:125. Allocation is an mbuf, not malloc, so reclaim_scan.py cannot see it (80bc43e0 also absent from decomp).",
+  "confidence": "high",
+  "scanner_covered": false,
+  "scanner_rows": [],
+  "miss_reason": "mbuf allocation primitive not in ALLOCS; handler not in decomp set"
+ },
+ {
+  "id": "KR-011",
+  "name": "IPV6_2292PKTOPTIONS control mbuf",
+  "category": "network",
+  "reclaim_class": "heap-other-allocator",
+  "func": "ffffffff8083ffc0",
+  "handler": "ip6_pcbopts (soopt_getm/soopt_mcopyin)",
+  "site_line": null,
+  "alloc_kind": "mbuf",
+  "alloc_size": "m_get/m_getcl: MLEN 224 or MCLBYTES 2048",
+  "size_class": "mbuf",
+  "type_tag": "MT_SOOPTS",
+  "flags": "M_WAITOK",
+  "user_control": "yes",
+  "copy_kind": "soopt_mcopyin",
+  "copy_len": "cmsg payload (m_len)",
+  "copy_max": "2048 (MCLBYTES)",
+  "persistent": "until-close",
+  "freed_by": "ip6_pcbopts replace / ip6_freepcbopts",
+  "gates": [
+   "IPV6_PKTOPTIONS_MBUF_LIMIT",
+   "cmsg iterator: m_len >= 16, cmsg_len <= m_len",
+   "inp write lock (patched CVE-2020-7457)"
+  ],
+  "reachable_from": [
+   "setsockopt IPPROTO_IPV6 IPV6_2292PKTOPTIONS=25"
+  ],
+  "overlap": [
+   "mbuf cluster only"
+  ],
+  "notes": "audit_socket_options.md:142. The per-cmsg buffers are then malloc(len,M_IP6OPT) in ip6_setpktopt, so this is the mbuf shim around KR-004..009.",
+  "confidence": "high",
+  "scanner_covered": false,
+  "scanner_rows": [],
+  "miss_reason": "mbuf/soopt_mcopyin primitive not modelled by reclaim_scan.py"
+ },
+ {
+  "id": "KR-012",
+  "name": "bind() getsockaddr buffer",
+  "category": "network",
+  "reclaim_class": "transient",
+  "func": "ffffffff80738e10",
+  "handler": "sys_bind -> kern_bind",
+  "site_line": 18,
+  "alloc_kind": "malloc",
+  "alloc_size": "namelen",
+  "size_class": "0x8-0x100 (namelen 2..0xff)",
+  "type_tag": "&DAT_ffffffff81d0f030",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "namelen",
+  "copy_max": "255 (rejects namelen >= 0x100)",
+  "persistent": "transient",
+  "freed_by": "handler line 25 after kern_bind",
+  "gates": [
+   "2 <= namelen <= 0xff"
+  ],
+  "reachable_from": [
+   "bind"
+  ],
+  "overlap": [
+   "128-byte hook",
+   "any bucket 8..256"
+  ],
+  "notes": "part2_out: malloc(namelen,'soname'), copyin(uap sockaddr), overwrite sa_len, dispatch, free. probe151/152: the 128-byte AF_INET chunk is allocated+filled even when in_bind later returns EINVAL. Unprivileged transient 128-byte primitive.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80738e10",
+    "alloc_line": 18,
+    "alloc_kind": "malloc",
+    "alloc_size": "uVar5",
+    "syscalls": [
+     "bind"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-013",
+  "name": "connect() getsockaddr buffer",
+  "category": "network",
+  "reclaim_class": "transient",
+  "func": "ffffffff80739bd0",
+  "handler": "sys_connect -> kern_connect",
+  "site_line": 18,
+  "alloc_kind": "malloc",
+  "alloc_size": "namelen",
+  "size_class": "0x8-0x100",
+  "type_tag": "&DAT_ffffffff81d0f030",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "namelen",
+  "copy_max": "255",
+  "persistent": "transient",
+  "freed_by": "handler line 25",
+  "gates": [
+   "2 <= namelen <= 0xff"
+  ],
+  "reachable_from": [
+   "connect"
+  ],
+  "overlap": [
+   "128-byte hook"
+  ],
+  "notes": "part1_out: exact-fit user sockaddr bytes, freed at line 25; purely transient.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80739bd0",
+    "alloc_line": 18,
+    "alloc_kind": "malloc",
+    "alloc_size": "uVar5",
+    "syscalls": [
+     "connect"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-014",
+  "name": "bindat() getsockaddr buffer",
+  "category": "network",
+  "reclaim_class": "transient",
+  "func": "ffffffff807390b0",
+  "handler": "sys_bindat",
+  "site_line": 18,
+  "alloc_kind": "malloc",
+  "alloc_size": "namelen",
+  "size_class": "0x8-0x100",
+  "type_tag": "&DAT_ffffffff81d0f030",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "namelen",
+  "copy_max": "255",
+  "persistent": "transient",
+  "freed_by": "handler epilogue",
+  "gates": [
+   "2 <= namelen <= 0xff"
+  ],
+  "reachable_from": [
+   "bindat"
+  ],
+  "overlap": [
+   "128-byte hook"
+  ],
+  "notes": "Decomp line 18-24; bindat variant.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff807390b0",
+    "alloc_line": 18,
+    "alloc_kind": "malloc",
+    "alloc_size": "uVar5",
+    "syscalls": [
+     "bindat"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-015",
+  "name": "connectat() getsockaddr buffer",
+  "category": "network",
+  "reclaim_class": "transient",
+  "func": "ffffffff80739fd0",
+  "handler": "sys_connectat",
+  "site_line": 18,
+  "alloc_kind": "malloc",
+  "alloc_size": "namelen",
+  "size_class": "0x8-0x100",
+  "type_tag": "&DAT_ffffffff81d0f030",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "namelen",
+  "copy_max": "255",
+  "persistent": "transient",
+  "freed_by": "handler line 25",
+  "gates": [
+   "2 <= namelen <= 0xff"
+  ],
+  "reachable_from": [
+   "connectat"
+  ],
+  "overlap": [
+   "128-byte hook"
+  ],
+  "notes": "part2_out: same shape as bind (uap[3] sockaddr length).",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80739fd0",
+    "alloc_line": 18,
+    "alloc_kind": "malloc",
+    "alloc_size": "uVar5",
+    "syscalls": [
+     "connectat"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-016",
+  "name": "setsockopt generic option buffer",
+  "category": "network",
+  "reclaim_class": "transient",
+  "func": "ffffffff80ae9370",
+  "handler": "sosetopt",
+  "site_line": 26,
+  "alloc_kind": "malloc",
+  "alloc_size": "sopt_valsize",
+  "size_class": "0x8-0x800",
+  "type_tag": "&DAT_ffffffff82e3cb40",
+  "flags": "0x102",
+  "user_control": "yes",
+  "copy_kind": "sooptcopyin",
+  "copy_len": "sopt_valsize",
+  "copy_max": "2048 (rejects >= 0x801)",
+  "persistent": "transient",
+  "freed_by": "sosetopt after level dispatcher returns",
+  "gates": [
+   "sopt_valsize < 0x801",
+   "per-option sooptcopyin minlen"
+  ],
+  "reachable_from": [
+   "setsockopt (any level)"
+  ],
+  "overlap": [
+   "any malloc bucket <= 0x800"
+  ],
+  "notes": "Decomp 26-35: malloc(sopt_valsize), sooptcopyin, then dispatch. part3_out: reclaim_scan.py records no syscall for this row (depth -1) because the protocol dispatch is indirect (setsockopt -> sosetopt 80713b60 -> so_proto->pr_ctloutput); reachability is protocol-dependent. Content is fully user-controlled and the buffer dies inside the syscall.",
+  "confidence": "medium",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80ae9370",
+    "alloc_line": 26,
+    "alloc_kind": "malloc",
+    "alloc_size": "*(ulong *)(param_2 + 6)",
+    "syscalls": []
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-017",
+  "name": "SO_ACCEPTFILTER 0x100 buffer (dead)",
+  "category": "network",
+  "reclaim_class": "transient",
+  "func": "ffffffff80d2bee0",
+  "handler": "SO_ACCEPTFILTER",
+  "site_line": 45,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x100",
+  "size_class": "0x100",
+  "type_tag": "&DAT_ffffffff82e3cb40",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "sooptcopyin",
+  "copy_len": "0x100",
+  "copy_max": "256",
+  "persistent": "transient",
+  "freed_by": "handler lines 52/55",
+  "gates": [
+   "sooptcopyin(0x100,0x100)",
+   "forces NUL at +0xf/+0xff",
+   "returns ENOENT and never installs"
+  ],
+  "reachable_from": [
+   "setsockopt SOL_SOCKET SO_ACCEPTFILTER=0x1000"
+  ],
+  "overlap": [
+   "0x100 bucket"
+  ],
+  "notes": "part0_out: 0x100 heap buffer, fully copied, then freed and ENOENT. Dead path, real 256-byte user-byte allocation.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80d2bee0",
+    "alloc_line": 45,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x100",
+    "syscalls": [
+     "setsockopt"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-018",
+  "name": "netcontrol command buffer",
+  "category": "network",
+  "reclaim_class": "transient",
+  "func": "ffffffff80cf40a0",
+  "handler": "netcontrol",
+  "site_line": 31,
+  "alloc_kind": "malloc",
+  "alloc_size": "0xa0",
+  "size_class": "0xa0",
+  "type_tag": "&DAT_ffffffff82b0c290",
+  "flags": "0x101",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "len",
+  "copy_max": "160 (rejects len > 0xa0)",
+  "persistent": "transient",
+  "freed_by": "netcontrol epilogue",
+  "gates": [
+   "len <= 0xa0",
+   "cmd & 0x30000000 selects copyin"
+  ],
+  "reachable_from": [
+   "netcontrol"
+  ],
+  "overlap": [
+   "0xa0 bucket"
+  ],
+  "notes": "Decomp line 31-40: malloc(0xa0,M_ZERO|M_NOWAIT); copyin(data,buf,len) only for cmd bits 0x30000000. Zero-initialised, bounded.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80cf40a0",
+    "alloc_line": 31,
+    "alloc_kind": "malloc",
+    "alloc_size": "0xa0",
+    "syscalls": [
+     "netcontrol"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-019",
+  "name": "sendto/sendmsg address buffer",
+  "category": "network",
+  "reclaim_class": "transient",
+  "func": "ffffffff8073a500",
+  "handler": "sockargs",
+  "site_line": 48,
+  "alloc_kind": "malloc",
+  "alloc_size": "namelen",
+  "size_class": "0x8-0x100",
+  "type_tag": "&DAT_ffffffff81d0f030",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "namelen",
+  "copy_max": "255",
+  "persistent": "transient",
+  "freed_by": "after sendit",
+  "gates": [
+   "namelen < 0x100",
+   "namelen >= 2"
+  ],
+  "reachable_from": [
+   "sendto",
+   "sendmsg"
+  ],
+  "overlap": [
+   "128-byte hook"
+  ],
+  "notes": "Decomp line 48-50; same getsockaddr shape used by sendto/sendmsg.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff8073a500",
+    "alloc_line": 48,
+    "alloc_kind": "malloc",
+    "alloc_size": "uVar6",
+    "syscalls": [
+     "sendmsg",
+     "sendto"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-020",
+  "name": "iov/control copyiniov buffer",
+  "category": "network",
+  "reclaim_class": "transient",
+  "func": "ffffffff8098ff70",
+  "handler": "copyiniov (recvmsg/sendmsg/readv/writev)",
+  "site_line": 12,
+  "alloc_kind": "malloc",
+  "alloc_size": "iovcnt << 4",
+  "size_class": "0x10-0x4000",
+  "type_tag": "&DAT_ffffffff81d0cf30",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "iovcnt << 4",
+  "copy_max": "16384 (iovcnt <= 0x400)",
+  "persistent": "transient",
+  "freed_by": "caller after I/O (in-function free only on error)",
+  "gates": [
+   "iovcnt <= 0x400"
+  ],
+  "reachable_from": [
+   "recvmsg",
+   "sendmsg",
+   "readv",
+   "writev"
+  ],
+  "overlap": [
+   "<= 0x4000 buckets"
+  ],
+  "notes": "part2_out: copyiniov mallocs iovcnt*16 and copyins the user iovec array byte-exact. Standard M_IOV helper.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff8098ff70",
+    "alloc_line": 12,
+    "alloc_kind": "malloc",
+    "alloc_size": "param_2 << 4",
+    "syscalls": [
+     "recvmsg",
+     "sendmsg"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-021",
+  "name": "readv/writev iovec buffer with header",
+  "category": "network",
+  "reclaim_class": "transient",
+  "func": "ffffffff80990020",
+  "handler": "iov_copyin",
+  "site_line": 16,
+  "alloc_kind": "malloc",
+  "alloc_size": "(iovcnt << 4) + 0x30",
+  "size_class": "0x40-0x4030",
+  "type_tag": "&DAT_ffffffff81d0cf30",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "iovcnt << 4",
+  "copy_max": "16384 (iovcnt < 0x401)",
+  "persistent": "transient",
+  "freed_by": "caller after I/O",
+  "gates": [
+   "iovcnt < 0x401"
+  ],
+  "reachable_from": [
+   "readv",
+   "writev",
+   "preadv",
+   "pwritev",
+   "sendfile"
+  ],
+  "overlap": [
+   "<= 0x4030 buckets"
+  ],
+  "notes": "Decomp line 15-18. iovec array copied verbatim; +0x30 header.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80990020",
+    "alloc_line": 16,
+    "alloc_kind": "malloc",
+    "alloc_size": "(ulong)(param_2 << 4) + 0x30",
+    "syscalls": [
+     "nmount",
+     "preadv",
+     "pwritev",
+     "readv",
+     "sendfile",
+     "writev"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-022",
+  "name": "poll() fd array",
+  "category": "network",
+  "reclaim_class": "transient",
+  "func": "ffffffff806f7030",
+  "handler": "poll",
+  "site_line": 72,
+  "alloc_kind": "malloc",
+  "alloc_size": "nfds << 3",
+  "size_class": "0x100+ (nfds >= 0x21)",
+  "type_tag": "&DAT_ffffffff82e3cb40",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "nfds << 3",
+  "copy_max": "nfds <= 0x400 unless <= kern.maxfiles",
+  "persistent": "transient",
+  "freed_by": "poll line 266",
+  "gates": [
+   "nfds <= 0x400 or <= kern.maxfiles"
+  ],
+  "reachable_from": [
+   "poll",
+   "ppoll"
+  ],
+  "overlap": [
+   "large buckets"
+  ],
+  "notes": "part1_out: malloc(nfds*8) filled by copyin of the complete user pollfd array; freed at line 266. Real direct flow but transient.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff806f7030",
+    "alloc_line": 72,
+    "alloc_kind": "malloc",
+    "alloc_size": "(ulong)param_3 << 3",
+    "syscalls": [
+     "poll",
+     "ppoll"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-023",
+  "name": "select/pselect fd_set buffer",
+  "category": "network",
+  "reclaim_class": "transient",
+  "func": "ffffffff806f5fb0",
+  "handler": "pselect",
+  "site_line": 139,
+  "alloc_kind": "malloc",
+  "alloc_size": "computed fd_set sizes",
+  "size_class": "0x100+",
+  "type_tag": "&DAT_ffffffff81d0cfd0",
+  "flags": "2",
+  "user_control": "partial",
+  "copy_kind": "copyin",
+  "copy_len": "computed",
+  "copy_max": "derived from nfds",
+  "persistent": "transient",
+  "freed_by": "epilogue",
+  "gates": [
+   "nfds-derived size >= 0x101"
+  ],
+  "reachable_from": [
+   "select",
+   "pselect"
+  ],
+  "overlap": [
+   "large buckets"
+  ],
+  "notes": "Decomp line 135-140: stack under 0x101, else malloc(size). Size derived from nfds; content is user fd_sets.",
+  "confidence": "medium",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff806f5fb0",
+    "alloc_line": 139,
+    "alloc_kind": "malloc",
+    "alloc_size": "uVar18",
+    "syscalls": [
+     "pselect",
+     "select"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-024",
+  "name": "ioctl data buffer",
+  "category": "generic",
+  "reclaim_class": "transient",
+  "func": "ffffffff806f59a0",
+  "handler": "sys_ioctl",
+  "site_line": 39,
+  "alloc_kind": "malloc",
+  "alloc_size": "(cmd >> 16) & 0x1fff",
+  "size_class": "0x80-0x1fff",
+  "type_tag": "&DAT_ffffffff81d0cfb0",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "same",
+  "copy_max": "8191 (13-bit IOC size; only when size > 0x80)",
+  "persistent": "transient",
+  "freed_by": "ioctl line 70",
+  "gates": [
+   "cmd & 0xe0000000 != 0",
+   "IOC_IN (bit 31) selects copyin",
+   "0x80 < size <= 0x1fff"
+  ],
+  "reachable_from": [
+   "ioctl"
+  ],
+  "overlap": [
+   "any bucket 0x80..0x1fff"
+  ],
+  "notes": "part2_out: generic unprivileged ioctl wrapper; malloc(IOC size) + copyin happen before the driver validates anything. Any IOC_IN/INOUT cmd with size 0x81..0x1fff on an open fd yields a fully controlled transient kmalloc buffer.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff806f59a0",
+    "alloc_line": 39,
+    "alloc_kind": "malloc",
+    "alloc_size": "uVar5",
+    "syscalls": [
+     "ioctl"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-025",
+  "name": "cpuset_setaffinity mask buffer",
+  "category": "generic",
+  "reclaim_class": "transient",
+  "func": "ffffffff80a4c640",
+  "handler": "sys_cpuset_setaffinity",
+  "site_line": 30,
+  "alloc_kind": "malloc",
+  "alloc_size": "setsize",
+  "size_class": "0x10-0x20",
+  "type_tag": "&DAT_ffffffff82e3cb40",
+  "flags": "0x102",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "setsize",
+  "copy_max": "16 (accepted 8..0x10)",
+  "persistent": "transient",
+  "freed_by": "line 167",
+  "gates": [
+   "size in [8,0x10]"
+  ],
+  "reachable_from": [
+   "cpuset_setaffinity"
+  ],
+  "overlap": [
+   "0x10/0x20 buckets"
+  ],
+  "notes": "part2_out: setsize user-chosen in [8,0x10], mask copied in, freed on every path. Fixed 16-byte class.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80a4c640",
+    "alloc_line": 30,
+    "alloc_kind": "malloc",
+    "alloc_size": "*(long *)(param_2 + 6)",
+    "syscalls": [
+     "cpuset_setaffinity"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-026",
+  "name": "utrace() user buffer",
+  "category": "generic",
+  "reclaim_class": "persistent",
+  "func": "ffffffff807f0cd0",
+  "handler": "sys_utrace",
+  "site_line": 21,
+  "alloc_kind": "malloc",
+  "alloc_size": "len",
+  "size_class": "0x8-0x800",
+  "type_tag": "&DAT_ffffffff81d292e0",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "len",
+  "copy_max": "2048 (len < 0x801)",
+  "persistent": "object-lifetime",
+  "freed_by": "after the ktrace record is read (queued at line 38)",
+  "gates": [
+   "len < 0x801",
+   "devkit/testkit boot mode + per-process trace flags (not WebContent)"
+  ],
+  "reachable_from": [
+   "utrace"
+  ],
+  "overlap": [
+   "<= 0x800 buckets"
+  ],
+  "notes": "part3_out: malloc(len), copyin of the user record, stored at record+0x48 and queued via FUN_8023e5a0; genuinely user-filled and persistent until the ktrace record is read. The gate is devkit/testkit boot mode plus trace flags, not retail WebContent.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff807f0cd0",
+    "alloc_line": 21,
+    "alloc_kind": "malloc",
+    "alloc_size": "param_2[1]",
+    "syscalls": [
+     "utrace"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-027",
+  "name": "setgroups() gid array",
+  "category": "generic",
+  "reclaim_class": "transient",
+  "func": "ffffffff804b1880",
+  "handler": "sys_setgroups",
+  "site_line": 32,
+  "alloc_kind": "malloc",
+  "alloc_size": "n * 4 (plus 0x168 group object)",
+  "size_class": "0x10-0x4000",
+  "type_tag": "&DAT_ffffffff82e3cb40",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "n * 4",
+  "copy_max": "ngroups_max+1 (system limit)",
+  "persistent": "transient",
+  "freed_by": "handler",
+  "gates": [
+   "gidsetsize <= ngroups_max+1",
+   "ngroups <= 16 for the credential update"
+  ],
+  "reachable_from": [
+   "setgroups"
+  ],
+  "overlap": [
+   "small buckets"
+  ],
+  "notes": "Decomp 28-36: stack for ngroups < 0x11, else malloc(ngroups*4)+copyin. The transient copyin buffer is only half the story: lines 58-70 allocate a second groups array inside the cred (0x168 group object + next_pow2(ngroups)*4 or page-rounded array) and bcopy the user gids into it, where they persist for the life of the cred. See KR-077.",
+  "confidence": "medium",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff804b1880",
+    "alloc_line": 32,
+    "alloc_kind": "malloc",
+    "alloc_size": "lVar1",
+    "syscalls": [
+     "setgroups"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-028",
+  "name": "kqueueex kqueue object + name",
+  "category": "sony-ipc",
+  "reclaim_class": "persistent",
+  "func": "ffffffff8051b4c0",
+  "handler": "sys_kqueueex",
+  "site_line": 36,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x128",
+  "size_class": "0x140",
+  "type_tag": "&DAT_ffffffff81cd94b0",
+  "flags": "0x102",
+  "user_control": "partial",
+  "copy_kind": "copyinstr",
+  "copy_len": "name <= 0x1f",
+  "copy_max": "31",
+  "persistent": "until-close",
+  "freed_by": "kqueue_close 0xffffffff8051d5c0",
+  "gates": [
+   "kqcnt per-uid limit",
+   "name optional (NULL skips copyinstr)"
+  ],
+  "reachable_from": [
+   "kqueueex"
+  ],
+  "overlap": [
+   "0x140 bucket"
+  ],
+  "notes": "part1_out: kq=malloc(0x128,M_ZERO); copyinstr(name,kq+0xf8,0x1f); only the name tail is attacker-controlled. Persistent until close; no known freed 0x140 object.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff8051b4c0",
+    "alloc_line": 36,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x128",
+    "syscalls": [
+     "kqueueex"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-029",
+  "name": "mdbg_service 0xd8 context",
+  "category": "sony-ipc",
+  "reclaim_class": "persistent",
+  "func": "ffffffff80eca4a0",
+  "handler": "sys_mdbg_service",
+  "site_line": 93,
+  "alloc_kind": "malloc",
+  "alloc_size": "0xd8",
+  "size_class": "0xe0",
+  "type_tag": "&DAT_ffffffff82e44a20",
+  "flags": "0x102",
+  "user_control": "partial",
+  "copy_kind": "none (scalar stores from the 0x48 copyin)",
+  "copy_len": "selected fields only",
+  "copy_max": "not a bulk copy",
+  "persistent": "object-lifetime",
+  "freed_by": "context teardown",
+  "gates": [
+   "mdbg_service credential-gated/lethal on 14.00"
+  ],
+  "reachable_from": [
+   "mdbg_service"
+  ],
+  "overlap": [
+   "0xe0 bucket"
+  ],
+  "notes": "part0_out: the scanner's cited copies (244/568/783/851) are other switch arms (name-collision artifact). The 0xd8 object is stored at proc->ctx+0xf0 and filled by scalar stores from the 0x48 header copyin; control is partial. Proximity false positive as a bulk reclaim.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80eca4a0",
+    "alloc_line": 93,
+    "alloc_kind": "malloc",
+    "alloc_size": "0xd8",
+    "syscalls": [
+     "mdbg_service"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-030",
+  "name": "mdbg_service 0x1000 path buffer (case 7)",
+  "category": "sony-ipc",
+  "reclaim_class": "transient",
+  "func": "ffffffff80eca4a0",
+  "handler": "sys_mdbg_service case 7",
+  "site_line": 242,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x1000",
+  "size_class": "0x1000",
+  "type_tag": "&DAT_ffffffff82e3cb40",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x1000",
+  "copy_max": "4096",
+  "persistent": "transient",
+  "freed_by": "line 249",
+  "gates": [
+   "mdbg_service gated"
+  ],
+  "reachable_from": [
+   "mdbg_service"
+  ],
+  "overlap": [
+   "0x1000 bucket"
+  ],
+  "notes": "part0_out: copyinstr(puVar19,uVar9,0x1000); string consumed and freed at line 249.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80eca4a0",
+    "alloc_line": 242,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x1000",
+    "syscalls": [
+     "mdbg_service"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-031",
+  "name": "mdbg_service 0x480 blob (two persistent sites)",
+  "category": "sony-ipc",
+  "reclaim_class": "persistent",
+  "func": "ffffffff80eca4a0",
+  "handler": "sys_mdbg_service",
+  "site_line": 565,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x480",
+  "size_class": "0x500",
+  "type_tag": "&DAT_ffffffff82e44a20",
+  "flags": "0x102",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "0x480",
+  "copy_max": "1152",
+  "persistent": "until-close",
+  "freed_by": "cmd 0x12 at line 612",
+  "gates": [
+   "mdbg_service gated",
+   "stored per-thread at td+0x578"
+  ],
+  "reachable_from": [
+   "mdbg_service"
+  ],
+  "overlap": [
+   "0x500 bucket"
+  ],
+  "notes": "part0_out: sites 565 and 779 are both malloc(0x480)+copyin(0x480) and stored at td+0x578; freed only by cmd 0x12. Persistent, fully user-controlled 1152-byte object (but mdbg-gated).",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80eca4a0",
+    "alloc_line": 565,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x480",
+    "syscalls": [
+     "mdbg_service"
+    ]
+   },
+   {
+    "func": "ffffffff80eca4a0",
+    "alloc_line": 779,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x480",
+    "syscalls": [
+     "mdbg_service"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-032",
+  "name": "mdbg_service 0x40 struct buffer",
+  "category": "sony-ipc",
+  "reclaim_class": "persistent",
+  "func": "ffffffff80eca4a0",
+  "handler": "sys_mdbg_service",
+  "site_line": 780,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x40",
+  "size_class": "0x40",
+  "type_tag": "&DAT_ffffffff82e44a20",
+  "flags": "0x102",
+  "user_control": "yes",
+  "copy_kind": "copyin via 80ec6890",
+  "copy_len": "0x40",
+  "copy_max": "64",
+  "persistent": "until-close",
+  "freed_by": "line 616",
+  "gates": [
+   "mdbg_service gated",
+   "stored at td+0x580"
+  ],
+  "reachable_from": [
+   "mdbg_service"
+  ],
+  "overlap": [
+   "0x40 bucket"
+  ],
+  "notes": "part0_out: real fill is the copyin wrapper FUN_80ec6890(local_108,uVar11,0x40) at line 785; stored at td+0x580 and freed at line 616.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80eca4a0",
+    "alloc_line": 780,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x40",
+    "syscalls": [
+     "mdbg_service"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-033",
+  "name": "mdbg_service 0x80000 persistent per-process buffer",
+  "category": "sony-ipc",
+  "reclaim_class": "persistent",
+  "func": "ffffffff80eca4a0",
+  "handler": "sys_mdbg_service case 1",
+  "site_line": 1052,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x80000",
+  "size_class": "0x80000",
+  "type_tag": "&DAT_ffffffff82e44a20",
+  "flags": "0x102",
+  "user_control": "yes",
+  "copy_kind": "copyin via 80ec6890 + bcopy",
+  "copy_len": "min(user len, 0x80000 - used)",
+  "copy_max": "524288",
+  "persistent": "object-lifetime",
+  "freed_by": "process exit",
+  "gates": [
+   "mdbg_service gated",
+   "stored at proc->ctx+0x58"
+  ],
+  "reachable_from": [
+   "mdbg_service"
+  ],
+  "overlap": [
+   "> 4KB, not a bucket reclaim"
+  ],
+  "notes": "part0_out: allocated once and stored at proc->ctx+0x58; a temporary uVar23-sized copy is copyin'd at line 1084 and bcopy'd into it at 1107. Large, gated.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80eca4a0",
+    "alloc_line": 1052,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x80000",
+    "syscalls": [
+     "mdbg_service"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-034",
+  "name": "mdbg_service 0x1000 path buffer (site 848)",
+  "category": "sony-ipc",
+  "reclaim_class": "transient",
+  "func": "ffffffff80eca4a0",
+  "handler": "sys_mdbg_service",
+  "site_line": 848,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x1000",
+  "size_class": "0x1000",
+  "type_tag": "&DAT_ffffffff82e3cb40",
+  "flags": "0x102",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x1000",
+  "copy_max": "4096",
+  "persistent": "transient",
+  "freed_by": "line 858",
+  "gates": [
+   "mdbg_service gated"
+  ],
+  "reachable_from": [
+   "mdbg_service"
+  ],
+  "overlap": [
+   "0x1000 bucket"
+  ],
+  "notes": "part0_out: copyinstr(uVar23,uVar9,0x1000) where uVar23 is a user pointer from the 0x78 header; freed at 858.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80eca4a0",
+    "alloc_line": 848,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x1000",
+    "syscalls": [
+     "mdbg_service"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-035",
+  "name": "mdbg_service strlen+1 path copy",
+  "category": "sony-ipc",
+  "reclaim_class": "persistent",
+  "func": "ffffffff80eca4a0",
+  "handler": "sys_mdbg_service",
+  "site_line": 856,
+  "alloc_kind": "malloc",
+  "alloc_size": "local_118 (strlen+1, <= 0x1000)",
+  "size_class": "0x8-0x1000",
+  "type_tag": "&DAT_ffffffff82e44a20",
+  "flags": "0x102",
+  "user_control": "yes",
+  "copy_kind": "bcopy from user-string temp",
+  "copy_len": "local_118",
+  "copy_max": "4096",
+  "persistent": "object-lifetime",
+  "freed_by": "object teardown",
+  "gates": [
+   "mdbg_service gated"
+  ],
+  "reachable_from": [
+   "mdbg_service"
+  ],
+  "overlap": [
+   "<= 0x1000 buckets"
+  ],
+  "notes": "part0_out: malloc(local_118) where local_118 is the copyinstr length; bcopy from the temp string buffer. Allocation size is user-controlled but bounded by 0x1000.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80eca4a0",
+    "alloc_line": 856,
+    "alloc_kind": "malloc",
+    "alloc_size": "local_118",
+    "syscalls": [
+     "mdbg_service"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-036",
+  "name": "mdbg_service temp user blob",
+  "category": "sony-ipc",
+  "reclaim_class": "transient",
+  "func": "ffffffff80eca4a0",
+  "handler": "sys_mdbg_service",
+  "site_line": 1082,
+  "alloc_kind": "malloc",
+  "alloc_size": "uVar23 = min(user len, 0x80000-used)",
+  "size_class": "variable",
+  "type_tag": "&DAT_ffffffff82e3cb40",
+  "flags": "0x102",
+  "user_control": "yes",
+  "copy_kind": "copyin via 80ec6890",
+  "copy_len": "uVar23",
+  "copy_max": "524288",
+  "persistent": "transient",
+  "freed_by": "line 1123 after bcopy",
+  "gates": [
+   "mdbg_service gated"
+  ],
+  "reachable_from": [
+   "mdbg_service"
+  ],
+  "overlap": [
+   "variable"
+  ],
+  "notes": "part0_out: scanner's cited copy at 1142 targets another buffer; the real fill is FUN_80ec6890 at 1084, then bcopy into the 0x80000 context and free at 1123.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80eca4a0",
+    "alloc_line": 1082,
+    "alloc_kind": "malloc",
+    "alloc_size": "uVar23",
+    "syscalls": [
+     "mdbg_service"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-037",
+  "name": "mdbg_service uVar6+1 blob",
+  "category": "sony-ipc",
+  "reclaim_class": "transient",
+  "func": "ffffffff80eca4a0",
+  "handler": "sys_mdbg_service",
+  "site_line": 1138,
+  "alloc_kind": "malloc",
+  "alloc_size": "uVar6 + 1 (uVar6 = min(local_68,0x1000))",
+  "size_class": "0x8-0x1001",
+  "type_tag": "&DAT_ffffffff82e3cb40",
+  "flags": "0x102",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "uVar6",
+  "copy_max": "4096",
+  "persistent": "transient",
+  "freed_by": "LAB_80ecc393 (line 1006)",
+  "gates": [
+   "mdbg_service gated"
+  ],
+  "reachable_from": [
+   "mdbg_service"
+  ],
+  "overlap": [
+   "<= 0x1000 buckets"
+  ],
+  "notes": "part0_out: malloc(uVar6+1), copyin(user_ptr,plVar15,uVar6) from the 0x3c header.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80eca4a0",
+    "alloc_line": 1138,
+    "alloc_kind": "malloc",
+    "alloc_size": "uVar6 + 1",
+    "syscalls": [
+     "mdbg_service"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-038",
+  "name": "mdbg_service local_5c+1 blob",
+  "category": "sony-ipc",
+  "reclaim_class": "persistent",
+  "func": "ffffffff80eca4a0",
+  "handler": "sys_mdbg_service",
+  "site_line": 1185,
+  "alloc_kind": "malloc",
+  "alloc_size": "local_5c + 1 (<= 0x10000)",
+  "size_class": "0x8-0x10001",
+  "type_tag": "&DAT_ffffffff82e44a90",
+  "flags": "0x102",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "local_5c",
+  "copy_max": "65536 (bounded line 1039)",
+  "persistent": "object-lifetime",
+  "freed_by": "subcmd 3 frees at 1201; subcmd 4 attaches to 0x58 event (1232)",
+  "gates": [
+   "mdbg_service gated"
+  ],
+  "reachable_from": [
+   "mdbg_service"
+  ],
+  "overlap": [
+   "<= 0x10000 buckets"
+  ],
+  "notes": "part0_out: user-controlled length local_5c, copyin at 1191. For subcmd 4 it becomes part of a persistent 0x58 event descriptor.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80eca4a0",
+    "alloc_line": 1185,
+    "alloc_kind": "malloc",
+    "alloc_size": "local_5c + 1",
+    "syscalls": [
+     "mdbg_service"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-039",
+  "name": "mdbg_call 0x400 path string",
+  "category": "sony-ipc",
+  "reclaim_class": "persistent",
+  "func": "ffffffff80ec4d40",
+  "handler": "mdbg_call helper",
+  "site_line": 15,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x400",
+  "size_class": "0x400",
+  "type_tag": "&DAT_ffffffff82e44a20",
+  "flags": "0x102",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x3ff",
+  "copy_max": "1023",
+  "persistent": "object-lifetime",
+  "freed_by": "context teardown",
+  "gates": [
+   "mdbg_call credential-bit62-gated (WebContent fails)"
+  ],
+  "reachable_from": [
+   "mdbg_call"
+  ],
+  "overlap": [
+   "0x400 bucket"
+  ],
+  "notes": "part0_out: malloc(0x400), copyinstr(param_2,buf,0x3ff); on success stored at ctx+0xc0 and persists with the mdbg context.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80ec4d40",
+    "alloc_line": 15,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x400",
+    "syscalls": [
+     "mdbg_call"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-040",
+  "name": "mdbg_call uVar33+0x20 buffer",
+  "category": "sony-ipc",
+  "reclaim_class": "transient",
+  "func": "ffffffff809b1e60",
+  "handler": "mdbg_call worker",
+  "site_line": 1637,
+  "alloc_kind": "malloc",
+  "alloc_size": "uVar33 + 0x20",
+  "size_class": "variable",
+  "type_tag": "&DAT_ffffffff82e3cb40",
+  "flags": "1",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "uVar33",
+  "copy_max": "uVar33 = param_3[2], user-controlled 64-bit",
+  "persistent": "transient",
+  "freed_by": "line 1651",
+  "gates": [
+   "cred+0x60 bit 62",
+   "case 0x14 service authid checks"
+  ],
+  "reachable_from": [
+   "mdbg_call"
+  ],
+  "overlap": [
+   "variable"
+  ],
+  "notes": "part1_out: direct destination of copyin after a 0x20-byte kernel header bcopy; freed before return. Double-gated.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff809b1e60",
+    "alloc_line": 1637,
+    "alloc_kind": "malloc",
+    "alloc_size": "uVar33 + 0x20",
+    "syscalls": [
+     "mdbg_call"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-041",
+  "name": "mdbg_call 0x10000 buffer",
+  "category": "sony-ipc",
+  "reclaim_class": "transient",
+  "func": "ffffffff809b1e60",
+  "handler": "mdbg_call worker",
+  "site_line": 2808,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x10000",
+  "size_class": "0x10000",
+  "type_tag": "&DAT_ffffffff82e3cb40",
+  "flags": "0x102",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "0x10000",
+  "copy_max": "65536",
+  "persistent": "transient",
+  "freed_by": "line 2831",
+  "gates": [
+   "*param_3 == 1 selects copyin",
+   "mdbg_call authid gate"
+  ],
+  "reachable_from": [
+   "mdbg_call"
+  ],
+  "overlap": [
+   "> 4KB"
+  ],
+  "notes": "part1_out: exact-size direct copyin when *param_3 == 1; otherwise it is a copyout source. Authid-gated.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff809b1e60",
+    "alloc_line": 2808,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x10000",
+    "syscalls": [
+     "mdbg_call"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-042",
+  "name": "mdbg_call proximity false positives (count*4, 0x20018)",
+  "category": "sony-ipc",
+  "reclaim_class": "false-positive",
+  "func": "ffffffff809b1e60",
+  "handler": "mdbg_call worker",
+  "site_line": 215,
+  "alloc_kind": "malloc",
+  "alloc_size": "min(10000,param)*4 / min(0x2000,param)*4 / 0x20018",
+  "size_class": "multiple",
+  "type_tag": "&DAT_ffffffff82e3cb40",
+  "flags": "0x102",
+  "user_control": "false-positive",
+  "copy_kind": "none",
+  "copy_len": "0",
+  "copy_max": "0",
+  "persistent": "transient",
+  "freed_by": "lines 241/307/...",
+  "gates": [
+   "mdbg_call gated"
+  ],
+  "reachable_from": [
+   "mdbg_call"
+  ],
+  "overlap": [
+   "none: buffers hold kernel device ids / are copyout sources"
+  ],
+  "notes": "part1_out: lines 215, 281, 2017 and 2395 are false positives; the cited copyins write different live ranges (the 215/281 buffers are filled from kernel data and copied out). Kept explicitly so the scanner rows are not mistaken for reclaims.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff809b1e60",
+    "alloc_line": 215,
+    "alloc_kind": "malloc",
+    "alloc_size": "uVar12 * 4",
+    "syscalls": [
+     "mdbg_call"
+    ]
+   },
+   {
+    "func": "ffffffff809b1e60",
+    "alloc_line": 281,
+    "alloc_kind": "malloc",
+    "alloc_size": "uVar12 * 4",
+    "syscalls": [
+     "mdbg_call"
+    ]
+   },
+   {
+    "func": "ffffffff809b1e60",
+    "alloc_line": 2017,
+    "alloc_kind": "malloc",
+    "alloc_size": "uVar22",
+    "syscalls": [
+     "mdbg_call"
+    ]
+   },
+   {
+    "func": "ffffffff809b1e60",
+    "alloc_line": 2395,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x20018",
+    "syscalls": [
+     "mdbg_call"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-043",
+  "name": "apr_resolve component array + base path",
+  "category": "sony-ipc",
+  "reclaim_class": "transient",
+  "func": "ffffffff8084c970",
+  "handler": "sys_apr_resolve",
+  "site_line": 88,
+  "alloc_kind": "malloc",
+  "alloc_size": "count * 8; 0x400",
+  "size_class": "0x8-0x2000; 0x400",
+  "type_tag": "&DAT_ffffffff8242e6a0",
+  "flags": "0x102",
+  "user_control": "yes",
+  "copy_kind": "copyin/copyinstr",
+  "copy_len": "count*8 / 0x400",
+  "copy_max": "count 1..0x400; path <= 0x400",
+  "persistent": "transient",
+  "freed_by": "lines 508/505",
+  "gates": [
+   "appid <= 0xfff or == 0x10300",
+   "sum of component lengths <= 0x401",
+   "/SceWebCore/ prefix"
+  ],
+  "reachable_from": [
+   "apr_resolve"
+  ],
+  "overlap": [
+   "<= 0x2000 buckets"
+  ],
+  "notes": "part1_out: line 88 array of user path pointers (each later copyinstr'd), line 454 base path; both freed before return.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff8084c970",
+    "alloc_line": 88,
+    "alloc_kind": "malloc",
+    "alloc_size": "uVar2 * 8",
+    "syscalls": [
+     "apr_resolve"
+    ]
+   },
+   {
+    "func": "ffffffff8084c970",
+    "alloc_line": 454,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x400",
+    "syscalls": [
+     "apr_resolve"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-044",
+  "name": "apr_ctrl package-path string",
+  "category": "sony-ipc",
+  "reclaim_class": "transient",
+  "func": "ffffffff8084f190",
+  "handler": "apr_ctrl subcommand",
+  "site_line": 18,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x20",
+  "size_class": "0x20",
+  "type_tag": "&DAT_ffffffff8242e630",
+  "flags": "0x102",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x20",
+  "copy_max": "32",
+  "persistent": "transient",
+  "freed_by": "line 63",
+  "gates": [
+   "apr_ctrl cap62"
+  ],
+  "reachable_from": [
+   "apr_ctrl"
+  ],
+  "overlap": [
+   "0x20 bucket"
+  ],
+  "notes": "part1_out: direct copyinstr of the package path, freed at line 63. 808538c0:13 has the same shape.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff8084f190",
+    "alloc_line": 18,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x20",
+    "syscalls": [
+     "apr_ctrl"
+    ]
+   },
+   {
+    "func": "ffffffff808538c0",
+    "alloc_line": 13,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x20",
+    "syscalls": [
+     "apr_ctrl"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-045",
+  "name": "apr_ctrl _bind_packages 0x20 name (persistent)",
+  "category": "sony-ipc",
+  "reclaim_class": "persistent",
+  "func": "ffffffff8084f390",
+  "handler": "_bind_packages (apr_ctrl)",
+  "site_line": 166,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x20",
+  "size_class": "0x20",
+  "type_tag": "&DAT_ffffffff8242e630",
+  "flags": "0x102",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x20",
+  "copy_max": "32",
+  "persistent": "object-lifetime",
+  "freed_by": "global workspace record cleanup at line 1919",
+  "gates": [
+   "apr app-context / cap62"
+  ],
+  "reachable_from": [
+   "apr_ctrl"
+  ],
+  "overlap": [
+   "0x20 bucket"
+  ],
+  "notes": "part2_out: on success the pointer is written into the global workspace record at 0x83a1d340+n*0x6c and survives the syscall; the 1919 free is the record-cleanup path.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff8084f390",
+    "alloc_line": 166,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x20",
+    "syscalls": [
+     "apr_ctrl"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-046",
+  "name": "apr_ctrl 0x400 path buffer",
+  "category": "sony-ipc",
+  "reclaim_class": "transient",
+  "func": "ffffffff80856f20",
+  "handler": "apr_ctrl subcommand",
+  "site_line": 26,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x400",
+  "size_class": "0x400",
+  "type_tag": "&DAT_ffffffff8242e630",
+  "flags": "0x102",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x400",
+  "copy_max": "1024",
+  "persistent": "transient",
+  "freed_by": "line 59",
+  "gates": [
+   "apr_ctrl cap62"
+  ],
+  "reachable_from": [
+   "apr_ctrl"
+  ],
+  "overlap": [
+   "0x400 bucket"
+  ],
+  "notes": "part0_out: copyinstr(param_1,0x400); param_1 is a user pointer from the 0x20-byte apr_ctrl argument struct. 8084f390 also uses a 0x400 path allocation at line 185 that the scanner did not list.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80856f20",
+    "alloc_line": 26,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x400",
+    "syscalls": [
+     "apr_ctrl"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-047",
+  "name": "apr_ctrl cmd 0x32 descriptor arrays",
+  "category": "sony-ipc",
+  "reclaim_class": "transient",
+  "func": "ffffffff8084df60",
+  "handler": "sys_apr_ctrl case 0x32",
+  "site_line": 249,
+  "alloc_kind": "malloc",
+  "alloc_size": "count << 4; count * 0x18",
+  "size_class": "variable (unbounded count)",
+  "type_tag": null,
+  "flags": null,
+  "user_control": "yes",
+  "copy_kind": "copyin via 8085f640",
+  "copy_len": "count << 4",
+  "copy_max": "count from user struct; no explicit bound in this function",
+  "persistent": "transient",
+  "freed_by": "case 0x32 epilogue",
+  "gates": [
+   "valsize == 0x28"
+  ],
+  "reachable_from": [
+   "apr_ctrl"
+  ],
+  "overlap": [
+   "arbitrary general-malloc bucket"
+  ],
+  "notes": "Decomp 249/260: malloc(count<<4) then helper 8085f640 (66-byte copyin wrapper) fills it; a second malloc(count*0x18) is built from it. The scanner cannot see the helper copy, so this cmd is absent from part*.json. Unbounded user length + user bytes = the most important scanner miss.",
+  "confidence": "high",
+  "scanner_covered": false,
+  "scanner_rows": [],
+  "miss_reason": "copy is performed by helper ffffffff8085f640 (copyin wrapper), not a direct FUN_ffffffff80460eb0 call"
+ },
+ {
+  "id": "KR-048",
+  "name": "workspace_ctrl count*8 array + path",
+  "category": "sony-ipc",
+  "reclaim_class": "transient",
+  "func": "ffffffff8085bbd0",
+  "handler": "workspace_ctrl",
+  "site_line": 267,
+  "alloc_kind": "malloc",
+  "alloc_size": "count << 3; 0x400",
+  "size_class": "0x8-0x2000; 0x400",
+  "type_tag": "&DAT_ffffffff82e3cb40",
+  "flags": "0x102",
+  "user_control": "yes",
+  "copy_kind": "copyin/copyinstr",
+  "copy_len": "count*8 / 0x400",
+  "copy_max": "count 8..0x2000 bytes; path 1023",
+  "persistent": "transient",
+  "freed_by": "lines 361/776",
+  "gates": [
+   "devkit boot-mode gate (WebContent blocked)"
+  ],
+  "reachable_from": [
+   "workspace_ctrl"
+  ],
+  "overlap": [
+   "<= 0x2000 buckets"
+  ],
+  "notes": "part2_out: 267 is an exact-size fully user-controlled pointer array; 592 is a user path. Both freed before return.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff8085bbd0",
+    "alloc_line": 267,
+    "alloc_kind": "malloc",
+    "alloc_size": "(ulong)local_1b8 << 3",
+    "syscalls": [
+     "workspace_ctrl"
+    ]
+   },
+   {
+    "func": "ffffffff8085bbd0",
+    "alloc_line": 592,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x400",
+    "syscalls": [
+     "workspace_ctrl"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-049",
+  "name": "budget_create name string",
+  "category": "sony-ipc",
+  "reclaim_class": "persistent",
+  "func": "ffffffff807af590",
+  "handler": "sys_budget_create",
+  "site_line": 28,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x20",
+  "size_class": "0x20",
+  "type_tag": "&DAT_ffffffff81d26fa0",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x20",
+  "copy_max": "32",
+  "persistent": "object-lifetime",
+  "freed_by": "budget_delete",
+  "gates": [
+   "cred+0x60 bit 62",
+   "type < 5",
+   "count < 0xf"
+  ],
+  "reachable_from": [
+   "budget_create"
+  ],
+  "overlap": [
+   "0x20 bucket"
+  ],
+  "notes": "part0_out: name stored in the budget object and lives until budget_delete; WebContent fails the bit-62 gate.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff807af590",
+    "alloc_line": 28,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x20",
+    "syscalls": [
+     "budget_create"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-050",
+  "name": "budget_create count*0x18 arrays",
+  "category": "sony-ipc",
+  "reclaim_class": "persistent",
+  "func": "ffffffff807af590",
+  "handler": "sys_budget_create",
+  "site_line": 34,
+  "alloc_kind": "malloc",
+  "alloc_size": "count * 0x18",
+  "size_class": "0x18-0x168",
+  "type_tag": null,
+  "flags": null,
+  "user_control": "yes",
+  "copy_kind": "copyin via 807af940",
+  "copy_len": "count * 0x18",
+  "copy_max": "360 (count < 0xf)",
+  "persistent": "object-lifetime",
+  "freed_by": "budget_delete",
+  "gates": [
+   "count < 0xf",
+   "cred bit 62"
+  ],
+  "reachable_from": [
+   "budget_create"
+  ],
+  "overlap": [
+   "0x20-0x168 buckets"
+  ],
+  "notes": "Decomp 34/37: two count*0x18 arrays, one filled by the copyin wrapper 807af940 and returned via copyout. Only the line-28 name row exists in part*.json because the copy is a helper call.",
+  "confidence": "high",
+  "scanner_covered": false,
+  "scanner_rows": [],
+  "miss_reason": "copy is via helper ffffffff807af940 (copyin wrapper); scanner only linked the direct copyinstr at line 28"
+ },
+ {
+  "id": "KR-051",
+  "name": "shm_open name buffer",
+  "category": "sony-ipc",
+  "reclaim_class": "persistent",
+  "func": "ffffffff80a1c0d0",
+  "handler": "sys_shm_open",
+  "site_line": 70,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x400",
+  "size_class": "0x400",
+  "type_tag": "&DAT_ffffffff8277fd80",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x400 - prefix",
+  "copy_max": "1023 after prefix",
+  "persistent": "until-unlink",
+  "freed_by": "shm_unlink / hash removal",
+  "gates": [
+   "/SceWebCore/ prefix",
+   "name <= 0x400"
+  ],
+  "reachable_from": [
+   "shm_open"
+  ],
+  "overlap": [
+   "0x400 bucket"
+  ],
+  "notes": "part0_out: kernel prefix is strlcpy'd, user name appended; on success the buffer is installed in the global shm name hash and lives until shm_unlink.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80a1c0d0",
+    "alloc_line": 70,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x400",
+    "syscalls": [
+     "shm_open"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-052",
+  "name": "shm_unlink name buffer",
+  "category": "sony-ipc",
+  "reclaim_class": "transient",
+  "func": "ffffffff80a1c560",
+  "handler": "sys_shm_unlink",
+  "site_line": 15,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x400",
+  "size_class": "0x400",
+  "type_tag": "&DAT_ffffffff82e3cb40",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x400 - prefix",
+  "copy_max": "1023",
+  "persistent": "transient",
+  "freed_by": "line 57",
+  "gates": [
+   "/SceWebCore/ prefix"
+  ],
+  "reachable_from": [
+   "shm_unlink"
+  ],
+  "overlap": [
+   "0x400 bucket"
+  ],
+  "notes": "part1_out: real user bytes after the fixed root prefix; the known strlcpy wrap is latent here. Transient.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80a1c560",
+    "alloc_line": 15,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x400",
+    "syscalls": [
+     "shm_unlink"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-053",
+  "name": "physhm_open name buffer",
+  "category": "sony-ipc",
+  "reclaim_class": "transient",
+  "func": "ffffffff80b2b130",
+  "handler": "sys_physhm_open",
+  "site_line": 16,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x400",
+  "size_class": "0x400",
+  "type_tag": "&DAT_ffffffff82792580",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x400",
+  "copy_max": "1024",
+  "persistent": "transient",
+  "freed_by": "line 34",
+  "gates": [
+   "physhm inert (no pager)",
+   "/SceWebCore/ prefix"
+  ],
+  "reachable_from": [
+   "physhm_open"
+  ],
+  "overlap": [
+   "0x400 bucket"
+  ],
+  "notes": "part1_out: direct copyinstr of the user path; freed before return. Physical-memory pager absent, so inert.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80b2b130",
+    "alloc_line": 16,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x400",
+    "syscalls": [
+     "physhm_open"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-054",
+  "name": "physhm_unlink name buffer",
+  "category": "sony-ipc",
+  "reclaim_class": "transient",
+  "func": "ffffffff80b2b760",
+  "handler": "sys_physhm_unlink",
+  "site_line": 11,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x400",
+  "size_class": "0x400",
+  "type_tag": "&DAT_ffffffff82792580",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x400",
+  "copy_max": "1024",
+  "persistent": "transient",
+  "freed_by": "line 28",
+  "gates": [
+   "/SceWebCore/ prefix",
+   "physhm inert"
+  ],
+  "reachable_from": [
+   "physhm_unlink"
+  ],
+  "overlap": [
+   "0x400 bucket"
+  ],
+  "notes": "part2_out: direct copyinstr of the user path, freed at 28.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80b2b760",
+    "alloc_line": 11,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x400",
+    "syscalls": [
+     "physhm_unlink"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-055",
+  "name": "ksem_open name buffer",
+  "category": "sony-ipc",
+  "reclaim_class": "transient",
+  "func": "ffffffff80e6c4a0",
+  "handler": "sys_ksem_open",
+  "site_line": 51,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x400",
+  "size_class": "0x400",
+  "type_tag": "&DAT_ffffffff82e401f0",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x400 - prefix",
+  "copy_max": "1023",
+  "persistent": "transient",
+  "freed_by": "lines 72/129",
+  "gates": [
+   "/SceWebCore/ prefix"
+  ],
+  "reachable_from": [
+   "ksem_open"
+  ],
+  "overlap": [
+   "0x400 bucket"
+  ],
+  "notes": "part1_out: ksem_open reaches this; ksem_init does NOT. Prefix then user name; freed before return.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80e6c4a0",
+    "alloc_line": 51,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x400",
+    "syscalls": [
+     "ksem_init",
+     "ksem_open"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-056",
+  "name": "ksem_unlink name buffer",
+  "category": "sony-ipc",
+  "reclaim_class": "transient",
+  "func": "ffffffff80e6c8e0",
+  "handler": "sys_ksem_unlink",
+  "site_line": 15,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x400",
+  "size_class": "0x400",
+  "type_tag": "&DAT_ffffffff82e3cb40",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x400 - prefix",
+  "copy_max": "1023",
+  "persistent": "transient",
+  "freed_by": "line 45",
+  "gates": [
+   "/SceWebCore/ prefix",
+   "strlcpy wrap needs >= 0x400"
+  ],
+  "reachable_from": [
+   "ksem_unlink"
+  ],
+  "overlap": [
+   "0x400 bucket"
+  ],
+  "notes": "part2_out: lVar6 is the source length (not truncated length) from the prefix strlcpy, hence the latent 0x400-lVar6 wrap; user bytes land after the prefix; freed at 45.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80e6c8e0",
+    "alloc_line": 15,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x400",
+    "syscalls": [
+     "ksem_unlink"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-057",
+  "name": "osem_create name + semaphore object",
+  "category": "sony-ipc",
+  "reclaim_class": "persistent",
+  "func": "ffffffff80e3e930",
+  "handler": "sys_osem_create",
+  "site_line": 27,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x20 name; 0x60 object",
+  "size_class": "0x20; 0x60",
+  "type_tag": "&DAT_ffffffff82e3d580",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x20",
+  "copy_max": "32",
+  "persistent": "until-close",
+  "freed_by": "osem_delete 0xffffffff80e3eb80 / osem_close",
+  "gates": [
+   "flags subset 0x103",
+   "(flags&3) != 3",
+   "0 <= init <= max",
+   "global namespace"
+  ],
+  "reachable_from": [
+   "osem_create"
+  ],
+  "overlap": [
+   "0x20/0x60 buckets"
+  ],
+  "notes": "part0_out: name stored in the osem object and, when named, registered globally; no cred/authid gate in this handler. osem_open copies the name to a 0x20 stack buffer, so only create is a heap reclaim.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80e3e930",
+    "alloc_line": 27,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x20",
+    "syscalls": [
+     "osem_create"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-058",
+  "name": "evf_create name + event object",
+  "category": "sony-ipc",
+  "reclaim_class": "persistent",
+  "func": "ffffffff80dd80a0",
+  "handler": "sys_evf_create",
+  "site_line": 31,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x20 name; 0x58 object",
+  "size_class": "0x20; 0x60",
+  "type_tag": "&DAT_ffffffff82e34220",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x20",
+  "copy_max": "32",
+  "persistent": "until-close",
+  "freed_by": "evf_delete 0xffffffff80dd8310",
+  "gates": [
+   "flags/attr validation"
+  ],
+  "reachable_from": [
+   "evf_create"
+  ],
+  "overlap": [
+   "0x20/0x60 buckets"
+  ],
+  "notes": "part2_out: name refcounted with the object and freed by delete/close; no credential gate in the code. A persistent 32-byte user-controlled object.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80dd80a0",
+    "alloc_line": 31,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x20",
+    "syscalls": [
+     "evf_create"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-059",
+  "name": "namedobj_create name + record",
+  "category": "sony-ipc",
+  "reclaim_class": "persistent",
+  "func": "ffffffff80cec8b0",
+  "handler": "sys_namedobj_create",
+  "site_line": 25,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x20 name; 0x18 record",
+  "size_class": "0x20; 0x20",
+  "type_tag": "&DAT_ffffffff82aca850",
+  "flags": "0x8002",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x20",
+  "copy_max": "32",
+  "persistent": "object-lifetime",
+  "freed_by": "namedobj_delete 0xffffffff80ceca30",
+  "gates": [
+   "type = 0x1000 | subtype"
+  ],
+  "reachable_from": [
+   "namedobj_create"
+  ],
+  "overlap": [
+   "0x20 bucket"
+  ],
+  "notes": "part2_out: name survives until delete, so this is a persistent, ungated 32-byte user-controlled object; namedobj_create is confirmed reachable. The 0x18 record is scalar/uninitialised and has no consumer (mdbg gated).",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80cec8b0",
+    "alloc_line": 25,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x20",
+    "syscalls": [
+     "namedobj_create"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-060",
+  "name": "mdbg helper 80b6e4c0 capped blob",
+  "category": "sony-ipc",
+  "reclaim_class": "transient",
+  "func": "ffffffff80b6e4c0",
+  "handler": "mdbg subcommand helper",
+  "site_line": 37,
+  "alloc_kind": "malloc",
+  "alloc_size": "min(user len, 0x4000)",
+  "size_class": "0x8-0x4000",
+  "type_tag": "&DAT_ffffffff82e3cb40",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "min(user len, 0x4000)",
+  "copy_max": "16384",
+  "persistent": "transient",
+  "freed_by": "caller",
+  "gates": [
+   "cred+0x60 bit 62 (80810f20)"
+  ],
+  "reachable_from": [
+   "mdbg_service",
+   "mdbg_call"
+  ],
+  "overlap": [
+   "<= 0x4000 buckets"
+  ],
+  "notes": "Decomp 25-38: copyin a 0x10 header, then malloc(min(len,0x4000)) + copyin; then calls 80b6e2f0. Cred-gated.",
+  "confidence": "medium",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80b6e4c0",
+    "alloc_line": 37,
+    "alloc_kind": "malloc",
+    "alloc_size": "uVar4",
+    "syscalls": [
+     "mdbg_service"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-061",
+  "name": "80b03820 playgoemu 0xb string (unreachable)",
+  "category": "sony-ipc",
+  "reclaim_class": "persistent",
+  "func": "ffffffff80b03820",
+  "handler": "playgoemu helper (no sysent edge)",
+  "site_line": 68,
+  "alloc_kind": "malloc",
+  "alloc_size": "0xb",
+  "size_class": "0x10",
+  "type_tag": "&DAT_ffffffff8278ee30",
+  "flags": "0x102",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0xb",
+  "copy_max": "11",
+  "persistent": "object-lifetime",
+  "freed_by": "global playgo list cleanup",
+  "gates": [
+   "cap_check(0x2ab) at :29",
+   "handler unreachable from sysent"
+  ],
+  "reachable_from": [],
+  "overlap": [
+   "0x10 bucket"
+  ],
+  "notes": "part2_out: malloc(0xb,'playgoemu') then copyinstr of a user pointer field inside the ioctl arg copy; stored at plVar10[1]+0x40 and linked into the global playgo list. Real flow but unreachable. The 0x70/0x48/0x38/0x20 rows at 41/42/44/46 are false positives.",
+  "confidence": "medium",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80b03820",
+    "alloc_line": 68,
+    "alloc_kind": "malloc",
+    "alloc_size": "0xb",
+    "syscalls": []
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-062",
+  "name": "80b03820 proximity false positives",
+  "category": "sony-ipc",
+  "reclaim_class": "false-positive",
+  "func": "ffffffff80b03820",
+  "handler": "playgoemu helper",
+  "site_line": 41,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x70 / 0x48 / 0x38 / 0x20",
+  "size_class": "multiple",
+  "type_tag": "&DAT_ffffffff8278ee30",
+  "flags": "0x102",
+  "user_control": "false-positive",
+  "copy_kind": "none",
+  "copy_len": "0",
+  "copy_max": "0",
+  "persistent": "object-lifetime",
+  "freed_by": "list cleanup",
+  "gates": [
+   "cap 0x2ab"
+  ],
+  "reachable_from": [],
+  "overlap": [
+   "none"
+  ],
+  "notes": "part2_out: no user-copy destination; these four allocations are kernel-initialised list/record objects. Recorded so the scanner rows are not miscounted.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80b03820",
+    "alloc_line": 41,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x70",
+    "syscalls": []
+   },
+   {
+    "func": "ffffffff80b03820",
+    "alloc_line": 42,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x48",
+    "syscalls": []
+   },
+   {
+    "func": "ffffffff80b03820",
+    "alloc_line": 44,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x38",
+    "syscalls": []
+   },
+   {
+    "func": "ffffffff80b03820",
+    "alloc_line": 46,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x20",
+    "syscalls": []
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-063",
+  "name": "open/openat path buffer",
+  "category": "vfs",
+  "reclaim_class": "persistent",
+  "func": "ffffffff8093bdd0",
+  "handler": "open path helper (called from 80b057b0)",
+  "site_line": 27,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x400 temp; pathlen+4 persistent",
+  "size_class": "0x400; 0x8-0x404",
+  "type_tag": "&DAT_ffffffff82e3cb40",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyinstr/copyin",
+  "copy_len": "0x400; pathlen",
+  "copy_max": "1024",
+  "persistent": "until-close",
+  "freed_by": "fdrop (file+0x58)",
+  "gates": [
+   "path length <= 0x400"
+  ],
+  "reachable_from": [
+   "open",
+   "openintr",
+   "openat (cap 0x2ab)"
+  ],
+  "overlap": [
+   "0x400 + small buckets"
+  ],
+  "notes": "part1_out: copyinstr into a 0x400 temp, then malloc(local_40+4) fsctrl path and bcopy; stored at file+0x58 and freed only at fdrop. The only part1 site that persists attacker bytes until close and is reachable through ungated open().",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff8093bdd0",
+    "alloc_line": 27,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x400",
+    "syscalls": [
+     "open",
+     "openat",
+     "openintr"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-064",
+  "name": "__getcwd buffer",
+  "category": "vfs",
+  "reclaim_class": "transient",
+  "func": "ffffffff809a04a0",
+  "handler": "sys___getcwd",
+  "site_line": 31,
+  "alloc_kind": "malloc",
+  "alloc_size": "min(buflen, 0x400)",
+  "size_class": "0x8-0x400",
+  "type_tag": null,
+  "flags": null,
+  "user_control": "partial",
+  "copy_kind": "copyout",
+  "copy_len": "strlen(path)+1",
+  "copy_max": "1024",
+  "persistent": "transient",
+  "freed_by": "handler",
+  "gates": [
+   "cap_check(0x2ab)",
+   "buflen >= 2"
+  ],
+  "reachable_from": [
+   "__getcwd"
+  ],
+  "overlap": [
+   "size-class only; bytes are kernel path"
+  ],
+  "notes": "Decomp 28-36: malloc(min(buflen,0x400)); 0x809a0650 builds the cwd and copyout. No copyin, so reclaim_scan.py cannot link it. Not a content reclaim.",
+  "confidence": "high",
+  "scanner_covered": false,
+  "scanner_rows": [],
+  "miss_reason": "allocation has only a copyout; scanner links allocations to copyin/copyinstr only"
+ },
+ {
+  "id": "KR-065",
+  "name": "execve argv/env string buffer",
+  "category": "vfs",
+  "reclaim_class": "heap-other-allocator",
+  "func": "ffffffff808edf10",
+  "handler": "sys_execve -> exec_copyin_args",
+  "site_line": 115,
+  "alloc_kind": "vm_alloc",
+  "alloc_size": "0x40400 (page-rounded)",
+  "size_class": "vm_map, not malloc",
+  "type_tag": null,
+  "flags": null,
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "argv/env strings, total <= 0x40000",
+  "copy_max": "262144",
+  "persistent": "transient",
+  "freed_by": "execve / vm_map_remove",
+  "gates": [
+   "total string space 0x40000",
+   "exec sandbox"
+  ],
+  "reachable_from": [
+   "execve"
+  ],
+  "overlap": [
+   "not a malloc bucket"
+  ],
+  "notes": "Decomp 110-139: FUN_8070cbe0 allocates 0x40400 via vm_map, then copyinstr loops over argv/env with a decrementing 0x40000 budget. User bytes, but a VM allocation, so not usable against a freed malloc object.",
+  "confidence": "medium",
+  "scanner_covered": false,
+  "scanner_rows": [],
+  "miss_reason": "allocation primitive is vm_map (FUN_8070cbe0), not malloc/uma, so ALLOCS does not model it"
+ },
+ {
+  "id": "KR-066",
+  "name": "kenv() name and value strings (93/112); line 43 is a false positive",
+  "category": "generic",
+  "reclaim_class": "transient",
+  "func": "ffffffff80685cb0",
+  "handler": "sys_kenv",
+  "site_line": 93,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x81; uVar8",
+  "size_class": "0xa0; variable",
+  "type_tag": "&DAT_ffffffff82e3cb40",
+  "flags": "0x102",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x81 / uVar8",
+  "copy_max": "128 per name; value length user-supplied",
+  "persistent": "transient",
+  "freed_by": "handler",
+  "gates": [
+   "kenv command checks",
+   "name/value sizes"
+  ],
+  "reachable_from": [
+   "kenv"
+  ],
+  "overlap": [
+   "0xa0 + variable"
+  ],
+  "notes": "part3_out: line 93 copyinstr(name,0x81) and line 112 copyinstr(value,min(user len,0x81)) are real and transient. Line 43 is the KENV_DUMP buffer, filled by kernel bcopy and copied out, so the scanner's copyinstr link there is proximity-only. Also: for KENV_GET the cap_check(0x2a4) happens after the line-93 copyin, so the 0x81 user-filled malloc occurs before the credential rejection.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80685cb0",
+    "alloc_line": 93,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x81",
+    "syscalls": [
+     "kenv"
+    ]
+   },
+   {
+    "func": "ffffffff80685cb0",
+    "alloc_line": 112,
+    "alloc_kind": "malloc",
+    "alloc_size": "uVar8",
+    "syscalls": [
+     "kenv"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-067",
+  "name": "mount() fstype string",
+  "category": "vfs",
+  "reclaim_class": "transient",
+  "func": "ffffffff807e74d0",
+  "handler": "sys_mount",
+  "site_line": 24,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x10",
+  "size_class": "0x10",
+  "type_tag": "&DAT_ffffffff82e3cb40",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x10",
+  "copy_max": "16",
+  "persistent": "transient",
+  "freed_by": "line 54",
+  "gates": [
+   "mount privilege"
+  ],
+  "reachable_from": [
+   "mount"
+  ],
+  "overlap": [
+   "0x10 bucket"
+  ],
+  "notes": "part1_out: copyinstr of the user fstype; freed after the mount op. Cap-gated and transient.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff807e74d0",
+    "alloc_line": 24,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x10",
+    "syscalls": [
+     "mount"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-068",
+  "name": "mount option node (per-mount list)",
+  "category": "vfs",
+  "reclaim_class": "persistent",
+  "func": "ffffffff807e78a0",
+  "handler": "mount option helper",
+  "site_line": 21,
+  "alloc_kind": "malloc",
+  "alloc_size": "param_4 + 8",
+  "size_class": "0x48-0x408",
+  "type_tag": "&DAT_ffffffff81d28f50",
+  "flags": "0x102",
+  "user_control": "partial",
+  "copy_kind": "copyinstr",
+  "copy_len": "param_4",
+  "copy_max": "constant callers: 0x58/0x40/0x400 data",
+  "persistent": "object-lifetime",
+  "freed_by": "unmount",
+  "gates": [
+   "mount privilege"
+  ],
+  "reachable_from": [
+   "mount"
+  ],
+  "overlap": [
+   "0x50-0x410 buckets"
+  ],
+  "notes": "part2_out: malloc(len+8) with copyinstr of user data, linked into the per-mount option list, lives until unmount. The size is NOT user-controlled: callers pass constants (0x58/0x40/0x400). Line 13 (0x18) is a false positive.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff807e78a0",
+    "alloc_line": 21,
+    "alloc_kind": "malloc",
+    "alloc_size": "(long)param_4 + 8",
+    "syscalls": [
+     "mount"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-069",
+  "name": "nmount() mount-arg payload buffers (44/69)",
+  "category": "vfs",
+  "reclaim_class": "transient",
+  "func": "ffffffff807e5ea0",
+  "handler": "nmount",
+  "site_line": 21,
+  "alloc_kind": "malloc",
+  "alloc_size": "uVar2 and uVar3 (user lengths, <= 0x10000 each)",
+  "size_class": "0x8-0x10000",
+  "type_tag": "&DAT_ffffffff81d28f50",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "iov lengths",
+  "copy_max": "65536 each",
+  "persistent": "transient",
+  "freed_by": "vfs unmount",
+  "gates": [
+   "mount privilege / cap 0x2ab",
+   "length <= 0x10000"
+  ],
+  "reachable_from": [
+   "nmount",
+   "mount"
+  ],
+  "overlap": [
+   "multiple buckets"
+  ],
+  "notes": "part3_out: lines 44 and 69 are the real allocations; each is malloc(user_len) then copyin of the exact user bytes at lines 62/77, with user_len <= 0x10000. The list is destroyed when nmount returns, so only same-syscall reclaim. Lines 21 (0x10 TAILQ head) and 43 (0x30 descriptor) are proximity false positives: no copyin targets them.",
+  "confidence": "medium",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff807e5ea0",
+    "alloc_line": 44,
+    "alloc_kind": "malloc",
+    "alloc_size": "uVar2",
+    "syscalls": [
+     "nmount"
+    ]
+   },
+   {
+    "func": "ffffffff807e5ea0",
+    "alloc_line": 69,
+    "alloc_kind": "malloc",
+    "alloc_size": "uVar3",
+    "syscalls": [
+     "nmount"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-070",
+  "name": "unmount() fsname string",
+  "category": "vfs",
+  "reclaim_class": "transient",
+  "func": "ffffffff807e79a0",
+  "handler": "sys_unmount",
+  "site_line": 30,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x58",
+  "size_class": "0x60",
+  "type_tag": "&DAT_ffffffff82e3cb40",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x58 / 0x100 / 0x400",
+  "copy_max": "1024",
+  "persistent": "transient",
+  "freed_by": "line 89",
+  "gates": [
+   "cap_check(0x2ab)",
+   "MNT_BYFSID path checks"
+  ],
+  "reachable_from": [
+   "unmount"
+  ],
+  "overlap": [
+   "0x60/0x100/0x400 buckets"
+  ],
+  "notes": "part3_out: sys_unmount malloc(0x58), copyinstr(user fsname,0x58), lookup/lock, unconditional free at line 89. Fixed-size, fully controlled, transient; cap 0x2ab. The dounmount global path (80e26810:64) is a separate persistent allocation, see KR-078; 80ebfc00:130 is a proximity false positive.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff807e79a0",
+    "alloc_line": 30,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x58",
+    "syscalls": [
+     "unmount"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-071",
+  "name": "namei-zone path buffers (UMA)",
+  "category": "vfs",
+  "reclaim_class": "heap-other-allocator",
+  "func": "ffffffff80800c60",
+  "handler": "namei path fetch (apr_resolve/chdir/execve/...)",
+  "site_line": 47,
+  "alloc_kind": "uma_zalloc",
+  "alloc_size": "zone DAT_ffffffff839115e0 (~0x400 item)",
+  "size_class": "UMA namei zone",
+  "type_tag": "0",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x400",
+  "copy_max": "1024",
+  "persistent": "transient",
+  "freed_by": "uma_zfree on exit",
+  "gates": [
+   "path length <= 0x400"
+  ],
+  "reachable_from": [
+   "apr_resolve",
+   "chdir",
+   "chroot",
+   "execve",
+   "get_self_auth_info",
+   "lutimes",
+   "open... (see part rows)"
+  ],
+  "overlap": [
+   "UMA namei zone only"
+  ],
+  "notes": "part0_out: 80800c60 is the namei zone; 80b06b40 (symlink target) and 80ce1c60 (get_self_auth_info path) use the same zone. Transient and UMA-isolated, so not a general-malloc reclaim.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80800c60",
+    "alloc_line": 47,
+    "alloc_kind": "uma_zalloc",
+    "alloc_size": "DAT_ffffffff839115e0",
+    "syscalls": [
+     "apr_resolve",
+     "chdir",
+     "chroot",
+     "execve",
+     "get_self_auth_info",
+     "lutimes",
+     "pathconf",
+     "readlink",
+     "revoke",
+     "statfs",
+     "swapon",
+     "unmount",
+     "utimensat",
+     "workspace_ctrl"
+    ]
+   },
+   {
+    "func": "ffffffff80b06b40",
+    "alloc_line": 28,
+    "alloc_kind": "uma_zalloc",
+    "alloc_size": "DAT_ffffffff839115e0",
+    "syscalls": [
+     "symlink",
+     "symlinkat"
+    ]
+   },
+   {
+    "func": "ffffffff80ce1c60",
+    "alloc_line": 30,
+    "alloc_kind": "uma_zalloc",
+    "alloc_size": "DAT_ffffffff839115e0",
+    "syscalls": [
+     "get_self_auth_info"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-072",
+  "name": "get_sdk_compiled_version path (UMA, gated)",
+  "category": "sony-ipc",
+  "reclaim_class": "heap-other-allocator",
+  "func": "ffffffff80ce37b0",
+  "handler": "get_sdk_compiled_version / get_ppr_sdk_compiled_version",
+  "site_line": 43,
+  "alloc_kind": "uma_zalloc",
+  "alloc_size": "zone item 0x400",
+  "size_class": "UMA 0x400 zone",
+  "type_tag": "0",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x400",
+  "copy_max": "1024",
+  "persistent": "transient",
+  "freed_by": "line 181",
+  "gates": [
+   "cred+0x60 bit 62 (cap62)"
+  ],
+  "reachable_from": [
+   "get_sdk_compiled_version",
+   "get_ppr_sdk_compiled_version"
+  ],
+  "overlap": [
+   "UMA namei zone only"
+  ],
+  "notes": "part1_out: uma_zalloc of the 0x400 path object, copyinstr of the user path, returned to the zone at 181. Cap62-gated and UMA-isolated.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80ce37b0",
+    "alloc_line": 43,
+    "alloc_kind": "uma_zalloc",
+    "alloc_size": "DAT_ffffffff839115e0",
+    "syscalls": [
+     "get_ppr_sdk_compiled_version",
+     "get_sdk_compiled_version"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-073",
+  "name": "aio_submit_cmd descriptor array",
+  "category": "aio",
+  "reclaim_class": "persistent",
+  "func": "ffffffff805ba970",
+  "handler": "sys_aio_submit_cmd",
+  "site_line": 99,
+  "alloc_kind": "malloc",
+  "alloc_size": "count * 0x28",
+  "size_class": "0x28-0x1400",
+  "type_tag": "&DAT_ffffffff81cf5d80",
+  "flags": "0x102",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "count * 0x28",
+  "copy_max": "5120 (count 1..0x80)",
+  "persistent": "object-lifetime",
+  "freed_by": "aio reaping / error path",
+  "gates": [
+   "count 1..0x80",
+   "cmd 1|2 (+0x1000 batch), mode 1..3",
+   "appid < 0x1000000 / 0x10300"
+  ],
+  "reachable_from": [
+   "aio_submit_cmd"
+  ],
+  "overlap": [
+   "0x28..0x1400 buckets"
+  ],
+  "notes": "part1_out: the buffer is stored in the rwreq and the AIO id entry, so it persists until the AIO is reaped; exact-fit, fully controlled contents and attacker-chosen size. Called the best controllable spray in part1.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff805ba970",
+    "alloc_line": 99,
+    "alloc_kind": "malloc",
+    "alloc_size": "iVar7",
+    "syscalls": [
+     "aio_submit_cmd"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-074",
+  "name": "aio_submit_cmd qe / reqhdr arrays (0x58)",
+  "category": "aio",
+  "reclaim_class": "persistent",
+  "func": "ffffffff805ba970",
+  "handler": "sys_aio_submit_cmd",
+  "site_line": 107,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x58 each (count * 0x58)",
+  "size_class": "0x60",
+  "type_tag": null,
+  "flags": null,
+  "user_control": "no",
+  "copy_kind": "none",
+  "copy_len": "0",
+  "copy_max": "0",
+  "persistent": "object-lifetime",
+  "freed_by": "aio_multi_delete / completion",
+  "gates": [
+   "count 1..0x80"
+  ],
+  "reachable_from": [
+   "aio_submit_cmd"
+  ],
+  "overlap": [
+   "0x60 bucket"
+  ],
+  "notes": "Decomp 107/117 allocate the 0x58 qe and reqhdr objects; they are kernel-initialised from the descriptors, not byte-copied. The known Lapse target is this 0x58 object; reclaim_scan.py does not list it because there is no copyin destination.",
+  "confidence": "high",
+  "scanner_covered": false,
+  "scanner_rows": [],
+  "miss_reason": "kernel-initialised object (no copyin into it), so the allocation+copy heuristic filters it out"
+ },
+ {
+  "id": "KR-075",
+  "name": "aio_suspend id array (UMA)",
+  "category": "aio",
+  "reclaim_class": "heap-other-allocator",
+  "func": "ffffffff80da6980",
+  "handler": "sys_aio_suspend",
+  "site_line": 38,
+  "alloc_kind": "uma_zalloc",
+  "alloc_size": "count * 8",
+  "size_class": "0x8-0x80 (zone item 0x80)",
+  "type_tag": "0",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "count * 8",
+  "copy_max": "128 (count <= 0x10)",
+  "persistent": "transient",
+  "freed_by": "line 109",
+  "gates": [
+   "count <= 0x10",
+   "cap_check(0x2ab)"
+  ],
+  "reachable_from": [
+   "aio_suspend"
+  ],
+  "overlap": [
+   "UMA zone 0xffffffff83f90640 only"
+  ],
+  "notes": "part1_out: uma_zalloc(zone,0,2) item size 0x80, copyin(nfds*8<=0x80) of the user AIO id list, zfree at 109. UMA-isolated.",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80da6980",
+    "alloc_line": 38,
+    "alloc_kind": "uma_zalloc",
+    "alloc_size": "DAT_ffffffff83f90640",
+    "syscalls": [
+     "aio_suspend"
+    ]
+   }
+  ],
+  "miss_reason": null
+ },
+ {
+  "id": "KR-076",
+  "name": "aio_multi_* id array (stack VLA, not heap)",
+  "category": "aio",
+  "reclaim_class": "not-heap",
+  "func": "ffffffff805b81f0",
+  "handler": "aio_multi_delete/wait/poll/cancel",
+  "site_line": 106,
+  "alloc_kind": "stack",
+  "alloc_size": "n * 4 (VLA)",
+  "size_class": "stack",
+  "type_tag": null,
+  "flags": null,
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "n * 4",
+  "copy_max": "512 (n 1..0x80)",
+  "persistent": "transient",
+  "freed_by": "n/a",
+  "gates": [
+   "n 1..0x80",
+   "id handle/sub validation"
+  ],
+  "reachable_from": [
+   "aio_multi_delete",
+   "aio_multi_wait",
+   "aio_multi_poll",
+   "aio_multi_cancel"
+  ],
+  "overlap": [
+   "none (stack)"
+  ],
+  "notes": "Decomp 805b81f0:106, 805b8ae0:165, 805b98f0:122, 805b9f80:122 all copy the ids into an alloca-style stack VLA. The heap allocations in those functions are kernel-filled status/qe arrays (0x18/0x38), so there is no user-content heap reclaim here.",
+  "confidence": "high",
+  "scanner_covered": false,
+  "scanner_rows": [],
+  "miss_reason": "user copy lands on a stack VLA; the heap allocations in the same functions have no copyin into them"
+ },
+ {
+  "id": "KR-077",
+  "name": "setgroups() persistent cred groups array",
+  "category": "generic",
+  "reclaim_class": "persistent",
+  "func": "ffffffff804b1880",
+  "handler": "sys_setgroups",
+  "site_line": 58,
+  "alloc_kind": "malloc",
+  "alloc_size": "(next_pow2(ngroups) or page-rounded) * 4",
+  "size_class": "0x80-0x4000",
+  "type_tag": "0xffffffff81cd3d50",
+  "flags": "0x102",
+  "user_control": "yes",
+  "copy_kind": "bcopy from the copyin temp",
+  "copy_len": "ngroups * 4",
+  "copy_max": "ngroups_max+1 gids",
+  "persistent": "object-lifetime",
+  "freed_by": "cred destruction / exec",
+  "gates": [
+   "gidsetsize <= ngroups_max+1",
+   "transient buffer copyin first"
+  ],
+  "reachable_from": [
+   "setgroups"
+  ],
+  "overlap": [
+   "0x80-0x4000 general-malloc buckets"
+  ],
+  "notes": "Decomp 58-70: the cred groups array is malloc(next_pow2(ngroups)*4) (or page-rounded for >= 0x1000) and FUN_80461810 bcopy copies the user gids into it; the array lives in the cred until exec/cred free. The scanner only saw the transient line-32 copyin buffer, so this persistent user-controlled allocation is absent from part*.json.",
+  "confidence": "high",
+  "scanner_covered": false,
+  "scanner_rows": [],
+  "miss_reason": "the user bytes reach the persistent array by bcopy from the copyin temp, not by a direct copyin; the scanner linked only the transient line-32 buffer"
+ },
+ {
+  "id": "KR-078",
+  "name": "dounmount global path buffer",
+  "category": "vfs",
+  "reclaim_class": "persistent",
+  "func": "ffffffff80e26810",
+  "handler": "dounmount (called from unmount paths)",
+  "site_line": 64,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x100",
+  "size_class": "0x100",
+  "type_tag": "M_TEMP 0xffffffff82e3cb40",
+  "flags": "2",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0xff",
+  "copy_max": "255",
+  "persistent": "object-lifetime",
+  "freed_by": "replaced by the next dounmount call",
+  "gates": [
+   "cap_check(0x2ab)",
+   "rejects \"/\" in the name"
+  ],
+  "reachable_from": [
+   "unmount"
+  ],
+  "overlap": [
+   "0x100 bucket"
+  ],
+  "notes": "part3_out: malloc(0x100), copyinstr(user string from mount-arg+0x80,0xff), stored in the global DAT_ffffffff837ca340 and living across syscalls until the next dounmount call. This is the only persistent user-filled small allocation in part3, but both entry points require cap 0x2ab (WebContent does not hold it).",
+  "confidence": "high",
+  "scanner_covered": true,
+  "scanner_rows": [
+   {
+    "func": "ffffffff80e26810",
+    "alloc_line": 64,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x100",
+    "syscalls": [
+     "unmount"
+    ]
+   }
+  ],
+  "miss_reason": null
+ }
+]

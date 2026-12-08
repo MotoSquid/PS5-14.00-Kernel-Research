@@ -1,0 +1,29 @@
+# local-only research material (never publish)
+dump/
+config/dns.conf
+host.log
+host*.log
+logs/
+research/scratch/
+research/Telegram Dump/
+research/vendor/
+research/.tmp_decomp/
+research/rom.bin
+research/__pycache__/
+
+# local agent/editor state
+.claude/
+.aws/
+.codex/
+.agents/
+.publish_tmp/
+
+# python / editor noise
+__pycache__/
+*.pyc
+.DS_Store
+
+# TLS material: keep the committed dev cert, ignore extra keys
+certs/*.key
+certs/cert.pem
+certs/key.pem

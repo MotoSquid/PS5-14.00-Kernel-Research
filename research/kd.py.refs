@@ -1,0 +1,19 @@
+import sys
+from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_OP_MEM, CS_OP_IMM
+D=open('./dump/kernel_1400/kernel_1400.elf','rb').read()
+BASE=0xffffffff80210000
+md=Cs(CS_ARCH_X86,CS_MODE_64); md.detail=True
+target=int(sys.argv[1],16)
+# scan whole file as text-ish, but only where VA maps; just disasm linear from text base over 0x1000000? text size?
+import subprocess
+# find text extent loosely: scan 0xffffffff80210000 .. +0x1200000
+start=BASE; off0=0x10000; n=0x1100000
+code=D[off0:off0+n]
+for i in md.disasm(code,start):
+    for op in i.operands:
+        if op.type==CS_OP_MEM and op.mem.base==41:  # RIP
+            t=i.address+i.size+op.mem.disp
+            if t==target:
+                print('%016x  %-10s %s'%(i.address,i.mnemonic,i.op_str))
+        elif op.type==CS_OP_IMM and op.imm==target:
+            print('%016x  %-10s %s'%(i.address,i.mnemonic,i.op_str))

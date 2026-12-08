@@ -1,0 +1,540 @@
+[
+  {
+    "func": "ffffffff80b03820",
+    "site_line": 41,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x70",
+    "size_class": "0x70 (112)",
+    "type_tag": "0xffffffff8278ee30 (\"playgoemu\")",
+    "flags": "0x102 (M_WAITOK|M_ZERO)",
+    "user_control": "false-positive",
+    "copy_kind": "none",
+    "copy_len": "n/a",
+    "copy_max": "n/a",
+    "persistent": "object-lifetime",
+    "freed_by": "FUN_ffffffff80b04460 (error path); object unlinked elsewhere",
+    "gates": [
+      "cap_check(0x2ab) at 80b03820:29 (entry, before any alloc)",
+      "playgoemu device not present in the jail / not in sysent",
+      "no static callers in the image (reachable=false, depth=-1)"
+    ],
+    "reachable_from": [],
+    "overlap": [],
+    "notes": "80b03820:41 plVar10=malloc(0x70,'playgoemu',0x102) is only the ioctl context. The single user copy at :72 is copyinstr(uVar13,uVar12,0xb,&local_48) whose destination uVar12 is the separate 0xb buffer from :68, stored at plVar10[1]+0x40. No copy targets this 0x70 object -> proximity-only.",
+    "confidence": "high"
+  },
+  {
+    "func": "ffffffff80b03820",
+    "site_line": 42,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x48",
+    "size_class": "0x50 (80)",
+    "type_tag": "0xffffffff8278ee30 (\"playgoemu\")",
+    "flags": "0x102 (M_WAITOK|M_ZERO)",
+    "user_control": "false-positive",
+    "copy_kind": "none",
+    "copy_len": "n/a",
+    "copy_max": "n/a",
+    "persistent": "object-lifetime",
+    "freed_by": "FUN_ffffffff80b04460 (error path)",
+    "gates": [
+      "cap_check(0x2ab) at 80b03820:29",
+      "playgoemu device absent from jail"
+    ],
+    "reachable_from": [],
+    "overlap": [],
+    "notes": "80b03820:42 lVar11=malloc(0x48,'playgoemu',0x102), stored at plVar10[1]. The :72 copyinstr writes the *child* malloc(0xb) from :68 (at puVar2+0x10 = this object +0x40), not this 0x48 parent. No kernel bcopy into it either -> proximity-only.",
+    "confidence": "high"
+  },
+  {
+    "func": "ffffffff80b03820",
+    "site_line": 44,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x38",
+    "size_class": "0x40 (64)",
+    "type_tag": "0xffffffff8278ee30 (\"playgoemu\")",
+    "flags": "0x102 (M_WAITOK|M_ZERO)",
+    "user_control": "false-positive",
+    "copy_kind": "none",
+    "copy_len": "n/a",
+    "copy_max": "n/a",
+    "persistent": "object-lifetime",
+    "freed_by": "FUN_ffffffff80b04460 (error path)",
+    "gates": [
+      "cap_check(0x2ab) at 80b03820:29",
+      "playgoemu device absent from jail"
+    ],
+    "reachable_from": [],
+    "overlap": [],
+    "notes": "80b03820:44 plVar10[2]=malloc(0x38). The only write into it is the kernel-side bcopy at :115 FUN_ffffffff80460ce0(plVar10[2],lVar11,0x38) where lVar11 is a kernel vnode/fs struct; the user string goes to the separate 0xb buffer at :68. No user bytes reach it -> proximity-only.",
+    "confidence": "high"
+  },
+  {
+    "func": "ffffffff80b03820",
+    "site_line": 46,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x20",
+    "size_class": "0x20 (32)",
+    "type_tag": "0xffffffff8278ee30 (\"playgoemu\")",
+    "flags": "0x102 (M_WAITOK|M_ZERO)",
+    "user_control": "false-positive",
+    "copy_kind": "none",
+    "copy_len": "n/a",
+    "copy_max": "n/a",
+    "persistent": "object-lifetime",
+    "freed_by": "FUN_ffffffff80b04460 (error path)",
+    "gates": [
+      "cap_check(0x2ab) at 80b03820:29",
+      "playgoemu device absent from jail"
+    ],
+    "reachable_from": [],
+    "overlap": [],
+    "notes": "80b03820:46 plVar10[3]=malloc(0x20). Nothing copies into this object: the :72 copyinstr destination is the 0xb child from :68. Proximity-only.",
+    "confidence": "high"
+  },
+  {
+    "func": "ffffffff80b03820",
+    "site_line": 68,
+    "alloc_kind": "malloc",
+    "alloc_size": "0xb",
+    "size_class": "0x10 (16)",
+    "type_tag": "0xffffffff8278ee30 (\"playgoemu\")",
+    "flags": "0x102 (M_WAITOK|M_ZERO)",
+    "user_control": "yes",
+    "copy_kind": "copyinstr",
+    "copy_len": "0xb",
+    "copy_max": "0xb incl NUL (10 chars); :74 rejects local_48 > 0xb",
+    "persistent": "object-lifetime",
+    "freed_by": "FUN_ffffffff80b04460 on error; structure persists in global list DAT_83d892d8",
+    "gates": [
+      "cap_check(0x2ab) at 80b03820:29",
+      "ioctl cmd 0xc0489f64 only (param_2 == 0xc0489f64 at :40)",
+      "playgoemu device absent from jail; no static callers (reachable=false)"
+    ],
+    "reachable_from": [],
+    "overlap": [
+      "0x10 malloc bucket (no known UAF object; sockets are a 0x568 UMA zone)"
+    ],
+    "notes": "80b03820:68 uVar12=malloc(0xb,'playgoemu',0x102); :72 local_3c=copyinstr(uVar13,uVar12,0xb,&local_48) with uVar13=*(param_3+0x10) = user pointer field inside the ioctl arg copy. Real direct flow, then stored at plVar10[1]+0x40 and the object is linked into the global playgo list at :140-144. Everything is behind cap_check(0x2ab) at :29 and the handler is unreachable from sysent.",
+    "confidence": "medium"
+  },
+  {
+    "func": "ffffffff807e78a0",
+    "site_line": 13,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x18",
+    "size_class": "0x20 (32)",
+    "type_tag": "0xffffffff81d28f50 (\"mount\")",
+    "flags": "0x102 (M_WAITOK|M_ZERO)",
+    "user_control": "false-positive",
+    "copy_kind": "none",
+    "copy_len": "n/a",
+    "copy_max": "n/a",
+    "persistent": "object-lifetime",
+    "freed_by": "mount teardown (option list); address not resolved",
+    "gates": [
+      "cap_check(0x2ab) at sys_mount 807e74d0:17"
+    ],
+    "reachable_from": [
+      "mount"
+    ],
+    "overlap": [],
+    "notes": "807e78a0:13 param_1=malloc(0x18,'mount',0x102) is the mount-option list head, allocated only when the caller passes param_1==0. The copyinstr at :25 writes puVar3+1, i.e. inside the separate (param_4+8) node from :21. Proximity-only.",
+    "confidence": "high"
+  },
+  {
+    "func": "ffffffff807e78a0",
+    "site_line": 21,
+    "alloc_kind": "malloc",
+    "alloc_size": "param_4 + 8 (callers pass 0x58 / 0x40 / 0x400 -> 0x60 / 0x48 / 0x408)",
+    "size_class": "0x60 (96) / 0x48 (80) / 0x408 (1152)",
+    "type_tag": "0xffffffff81d28f50 (\"mount\")",
+    "flags": "0x102 (M_WAITOK|M_ZERO)",
+    "user_control": "yes",
+    "copy_kind": "copyinstr",
+    "copy_len": "param_4",
+    "copy_max": "0x58 on the sys_mount path (807e74d0:41); 0x400 on the cd9660 vfsop path (808625a0)",
+    "persistent": "object-lifetime",
+    "freed_by": "mount option list teardown (vfs_freeopts); address not resolved",
+    "gates": [
+      "cap_check(0x2ab) at sys_mount 807e74d0:17 (before the fs mount op is called)",
+      "cd9660 vfsop 808625a0 only reached through sys_mount's fs->vfs_mount dispatch"
+    ],
+    "reachable_from": [
+      "mount"
+    ],
+    "overlap": [
+      "AIO qe 0x58 / evf object 0x58 / osem object 0x60 all land in the 96 bucket",
+      "budget 0x48 lands in the 80 bucket"
+    ],
+    "notes": "807e78a0:21 puVar3=malloc((long)param_4 + 8,'mount',0x102); :23 *puVar3=old head; :25 copyinstr(param_3,puVar3+1,param_4) writes exactly into this node, so the dataflow is direct. param_4 is not user-controlled: the only two callers pass constants (807e74d0:41 -> 0x58, 808625a0:0x24/0x29/0x30 -> 0x400/0x40/0x40). Node is linked into the per-mount option list (:23) -> lives until unmount.",
+    "confidence": "medium"
+  },
+  {
+    "func": "ffffffff8085bbd0",
+    "site_line": 267,
+    "alloc_kind": "malloc",
+    "alloc_size": "(ulong)local_1b8 << 3  = count*8, 8..0x2000",
+    "size_class": "variable 8..0x2000 (count 1..0x400)",
+    "type_tag": "0xffffffff82e3cb40 (\"temp\")",
+    "flags": "0x102 (M_WAITOK|M_ZERO)",
+    "user_control": "yes",
+    "copy_kind": "copyin",
+    "copy_len": "uVar7 << 3 (uVar7 = local_1b8 = count)",
+    "copy_max": "0x2000 (count is forced into [1,0x400] by 8085bbd0:265: only local_1b8-0x401 > 0xfffffbff enters the body)",
+    "persistent": "transient",
+    "freed_by": "FUN_ffffffff80e31770(lVar8,'temp') at 8085bbd0:361",
+    "gates": [
+      "devkit/testkit boot mode: DAT_ffffffff81b1bb0c must be 2 (80d2d1c0) or 3/4 (80d2d1e0) at :67-68",
+      "cmd 5 exactly, arg length must be 0x30 (:260)",
+      "count 1..0x400 (:265)"
+    ],
+    "reachable_from": [
+      "workspace_ctrl"
+    ],
+    "overlap": [
+      "count=0xc -> 0x60 (96): AIO qe 0x58, evf object 0x58, osem object 0x60",
+      "count=0x10 -> 0x80; count=0x20 -> 0x100; attacker picks the bucket"
+    ],
+    "notes": "8085bbd0:262 copies the 0x30 user struct to the stack; :267 lVar8=malloc((ulong)local_1b8 << 3,'temp',0x102); :271 copyin(puVar9,lVar8,uVar7 << 3) with puVar9=local_1c0 (user pointer array) and the same count -> exact-size, fully user-controlled array. Freed at :361 after the namei loop, so transient. Retail WebContent is blocked by the devkit boot-mode gate.",
+    "confidence": "high"
+  },
+  {
+    "func": "ffffffff8085bbd0",
+    "site_line": 592,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x400",
+    "size_class": "0x400 (1024)",
+    "type_tag": "0xffffffff82e3cb40 (\"temp\")",
+    "flags": "2 (M_WAITOK, not zeroed)",
+    "user_control": "yes",
+    "copy_kind": "copyinstr",
+    "copy_len": "0x400",
+    "copy_max": "0x400 incl NUL (0x3ff chars)",
+    "persistent": "transient",
+    "freed_by": "FUN_ffffffff80e31770(lVar8,'temp') at 8085bbd0:776 (label reached on success and on copyinstr error)",
+    "gates": [
+      "devkit/testkit boot mode (80d2d1c0/80d2d1e0) at :67-68",
+      "cmd 10 exactly, arg length 0x18 (:586)",
+      "trailing-'/' path checks at :663-680"
+    ],
+    "reachable_from": [
+      "workspace_ctrl"
+    ],
+    "overlap": [
+      "1024 malloc bucket: other 0x400 path/temp buffers (ksem_unlink, physhm_unlink); no known 0x400 UAF object"
+    ],
+    "notes": "8085bbd0:592 lVar8=malloc(0x400,'temp',2); :595 copyinstr(puVar9,lVar8,0x400,0) with puVar9=local_1c0 (user path). The buffer is used for namei/create and freed at :776 -> transient. The buffer is not zeroed, but copyinstr NUL-terminates. Same devkit gate as the other workspace rows.",
+    "confidence": "high"
+  },
+  {
+    "func": "ffffffff806f59a0",
+    "site_line": 39,
+    "alloc_kind": "malloc",
+    "alloc_size": "uVar5 = (ioctl_cmd >> 16) & 0x1fff, only when 0x80 < uVar5 <= 0x1fff",
+    "size_class": "variable 0x81..0x1fff (160..8192 bucket)",
+    "type_tag": "0xffffffff81d0cfb0 (\"ioctlops\")",
+    "flags": "2 (M_WAITOK, not zeroed)",
+    "user_control": "yes",
+    "copy_kind": "copyin",
+    "copy_len": "uVar5",
+    "copy_max": "0x1fff (13-bit _IOC_SIZE field; no other cap)",
+    "persistent": "transient",
+    "freed_by": "FUN_ffffffff80e31770(puVar4,'ioctlops') at 806f59a0:70 when uVar5 > 0x80",
+    "gates": [
+      "cmd must have one of 0xe0000000 set (:26)",
+      "IOC_IN direction (bit 31) set, else no copyin (:50)",
+      "size > 0x80, else the stack buffer local_b8 is used (:35)",
+      "no cred/authid check anywhere in the handler"
+    ],
+    "reachable_from": [
+      "ioctl"
+    ],
+    "overlap": [
+      "attacker picks the bucket: 0x81-0x100 -> 160/192/256..., 0x120 -> 320, 0x128 -> 320",
+      "size 0x58-0x60 -> 96 bucket (AIO qe 0x58, evf 0x58, osem 0x60); 0x68 -> 112 (kqueue EVFILT hook)"
+    ],
+    "notes": "sys_ioctl itself: 806f59a0:39 puVar4=malloc(uVar5,'ioctlops',2) with uVar5=(cmd>>16)&0x1fff when uVar5>0x80; :53 copyin(*(param_2+4),puVar4,uVar5); :61 dispatch to the driver; :70 free. Both size and bytes are attacker-chosen and the copy happens *before* the driver validates anything, so any IOC_IN/INOUT ioctl with size 0x81..0x1fff on any open fd yields a fully controlled kmalloc buffer. Transient (freed before return), so it is a grooming/reclaim-during-syscall primitive, not a persistent object.",
+    "confidence": "high"
+  },
+  {
+    "func": "ffffffff80738e10",
+    "site_line": 18,
+    "alloc_kind": "malloc",
+    "alloc_size": "uVar5 = sockaddr len (uap[2]), 2..0xff",
+    "size_class": "variable 2..0xff (8..256 bucket)",
+    "type_tag": "0xffffffff81d0f030 (\"soname\")",
+    "flags": "2 (M_WAITOK, not zeroed)",
+    "user_control": "yes",
+    "copy_kind": "copyin",
+    "copy_len": "uVar5",
+    "copy_max": "0xff (80738e10:16 requires uVar5 < 0x100 && 1 < uVar1)",
+    "persistent": "transient",
+    "freed_by": "FUN_ffffffff80e31770(puVar4,'soname') at 80738e10:25",
+    "gates": [
+      "namelen 2..0xff (:16)",
+      "AF_UNIX bind still needs a bindable path (probe253 lane; /system_tmp EACCES/EPERM)"
+    ],
+    "reachable_from": [
+      "bind"
+    ],
+    "overlap": [
+      "len 0x58/0x60 -> 96 (AIO qe 0x58, evf 0x58, osem 0x60)",
+      "len 0x68 -> 112 (kqueue EVFILT hook); len 0x20 -> 32"
+    ],
+    "notes": "sys_bind: 80738e10:18 puVar4=malloc(uVar5,'soname',2); :20 copyin(uVar2,puVar4,uVar5) with uVar2=*(param_2+2) (user sockaddr); :22 *puVar4=(char)len (overwrites sa_len); :23 dispatch; :25 free. Direct user->heap flow with user-chosen len, but the object dies inside the syscall.",
+    "confidence": "high"
+  },
+  {
+    "func": "ffffffff80739fd0",
+    "site_line": 18,
+    "alloc_kind": "malloc",
+    "alloc_size": "uVar5 = sockaddr len (uap[3]), 2..0xff",
+    "size_class": "variable 2..0xff (8..256 bucket)",
+    "type_tag": "0xffffffff81d0f030 (\"soname\")",
+    "flags": "2 (M_WAITOK, not zeroed)",
+    "user_control": "yes",
+    "copy_kind": "copyin",
+    "copy_len": "uVar5",
+    "copy_max": "0xff (80739fd0:16 requires uVar5 < 0x100 && 1 < uVar1)",
+    "persistent": "transient",
+    "freed_by": "FUN_ffffffff80e31770(puVar4,'soname') at 80739fd0:25",
+    "gates": [
+      "namelen 2..0xff (:16)",
+      "connectat resolves the path with the unprivileged-client rules (no cap_check in this handler)"
+    ],
+    "reachable_from": [
+      "connectat"
+    ],
+    "overlap": [
+      "len 0x58/0x60 -> 96 (AIO qe 0x58, evf 0x58, osem 0x60)",
+      "len 0x68 -> 112 (kqueue EVFILT hook); len 0x20 -> 32"
+    ],
+    "notes": "sys_connectat: 80739fd0:18 puVar4=malloc(uVar5,'soname',2); :20 copyin(uVar2,puVar4,uVar5) with uVar2=*(param_2+4) (user sockaddr); :22 overwrite sa_len; :23 FUN_80739c80; :25 free. Same shape as bind (transient, user-chosen size).",
+    "confidence": "high"
+  },
+  {
+    "func": "ffffffff807e79a0",
+    "site_line": 30,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x58",
+    "size_class": "0x60 (96)",
+    "type_tag": "0xffffffff82e3cb40 (\"temp\")",
+    "flags": "2 (M_WAITOK, not zeroed)",
+    "user_control": "yes",
+    "copy_kind": "copyinstr",
+    "copy_len": "0x58",
+    "copy_max": "0x58 incl NUL (0x57 chars)",
+    "persistent": "transient",
+    "freed_by": "FUN_ffffffff80e31770(uVar6,'temp') at 807e79a0:89 (also :36 and :67 on error)",
+    "gates": [
+      "cap_check(0x2ab) at 807e79a0:21 (entry)",
+      "if not privileged: cap_check(0x157) at :29"
+    ],
+    "reachable_from": [
+      "unmount"
+    ],
+    "overlap": [
+      "AIO qe 0x58, evf object 0x58, osem object 0x60 (all 96 bucket)"
+    ],
+    "notes": "sys_unmount: 807e79a0:30 uVar6=malloc(0x58,'temp',2); :33 uVar4=copyinstr(uVar1,uVar6,0x58,0) with uVar1=*param_2 (user fsname); :34 lookup/lock; :89 unconditional free. Fixed-size, fully user-controlled string, transient. cap_check(0x2ab) blocks WebContent.",
+    "confidence": "high"
+  },
+  {
+    "func": "ffffffff8084f390",
+    "site_line": 166,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x20",
+    "size_class": "0x20 (32)",
+    "type_tag": "0xffffffff8242e630 (\"m_bind_metadata\")",
+    "flags": "0x102 (M_WAITOK|M_ZERO)",
+    "user_control": "yes",
+    "copy_kind": "copyinstr",
+    "copy_len": "0x20",
+    "copy_max": "0x20 incl NUL (0x1f chars)",
+    "persistent": "object-lifetime",
+    "freed_by": "FUN_ffffffff80e31770(local_288,'m_bind_metadata') at 8084f390:1919 on the workspace-record cleanup; on success the pointer is kept in the global record at :1589",
+    "gates": [
+      "apr_ctrl appmgr ctx gating (proc+0x578 / appid <0x1000|0x10300, per subagent_uaf_sony_tables §0.10)",
+      "wrapper length param_3 <= 0x400 (:155)"
+    ],
+    "reachable_from": [
+      "apr_ctrl"
+    ],
+    "overlap": [
+      "0x20 bucket: evf/osem/namedobj name buffers (all malloc(0x20)), namedobj record 0x18"
+    ],
+    "notes": "_bind_packages: 8084f390:166 puVar8=malloc(0x20,'m_bind_metadata',0x102); :170 local_cc=copyinstr(param_1,puVar8,0x20,0) with param_1 the user package-path string. Direct flow. On success the pointer is written into the global workspace record at :1589 (local_258=&DAT_83a1d340+n*0x6c) and survives the syscall; the :1919 free is the record-cleanup path. Gated by the apr app context.",
+    "confidence": "medium"
+  },
+  {
+    "func": "ffffffff8098ff70",
+    "site_line": 12,
+    "alloc_kind": "malloc",
+    "alloc_size": "param_2 << 4  = iovcnt * sizeof(struct iovec), iovcnt <= 0x400",
+    "size_class": "variable 0x10..0x4000 (16..16384 bucket)",
+    "type_tag": "0xffffffff81d0cf30 (\"iov\")",
+    "flags": "2 (M_WAITOK, not zeroed)",
+    "user_control": "yes",
+    "copy_kind": "copyin",
+    "copy_len": "param_2 << 4",
+    "copy_max": "0x4000 (copyiniov rejects iovcnt > 0x400 at :11)",
+    "persistent": "transient",
+    "freed_by": "this function frees and NULLs *param_3 on copyin error (:18-:19); the caller frees the iov array after the uio completes (e.g. recvmsg/sendmsg)",
+    "gates": [
+      "iovcnt <= 0x400 (:11)",
+      "no cred/authid check"
+    ],
+    "reachable_from": [
+      "recvmsg",
+      "sendmsg",
+      "readv",
+      "writev"
+    ],
+    "overlap": [
+      "attacker picks iovcnt: 6 -> 0x60 (96: AIO qe/evf/osem), 0xb -> 0xb0 (176), 0x40 -> 0x400 (1024), up to 0x4000"
+    ],
+    "notes": "copyiniov: 8098ff70:12 uVar2=malloc(param_2 << 4,'iov',2); :15 copyin(param_1,uVar2,param_2 << 4) -> byte-exact user-controlled iovec array. Freed by the caller after the I/O (transient); the in-function free only covers the copyin-error path. This is the standard M_IOV helper used by sys_recvmsg/sys_sendmsg/kern_readv/kern_writev.",
+    "confidence": "high"
+  },
+  {
+    "func": "ffffffff80a4c640",
+    "site_line": 30,
+    "alloc_kind": "malloc",
+    "alloc_size": "*(long *)(param_2 + 6) = setsize, 8..0x10",
+    "size_class": "0x10 (16)",
+    "type_tag": "0xffffffff82e3cb40 (\"temp\")",
+    "flags": "0x102 (M_WAITOK|M_ZERO)",
+    "user_control": "yes",
+    "copy_kind": "copyin",
+    "copy_len": "uVar2 = *(long *)(param_2 + 6)",
+    "copy_max": "0x10 (80a4c640:29 rejects setsize outside [8,0x10]: len-0x11 >= -9 && < -1)",
+    "persistent": "transient",
+    "freed_by": "FUN_ffffffff80e31770(puVar10,'temp') at 80a4c640:167 (all exits funnel to switchD_..default)",
+    "gates": [
+      "setsize 8..0x10 (:29)",
+      "first mask byte <= 0xff (:59) and all bytes past setsize zero (:159-:163)",
+      "cred bit-62 test 80810f20 (:38) / authid 808110a0 (:66) / appid 807aec90 (:68), but the self-affinity path is reachable (probe117 returns 0)"
+    ],
+    "reachable_from": [
+      "cpuset_setaffinity"
+    ],
+    "overlap": [
+      "16-byte bucket only; low value (no known 16-byte UAF object)"
+    ],
+    "notes": "cpuset_setaffinity body: 80a4c640:30 puVar10=malloc(setsize,'temp',0x102); :34 copyin(user mask,puVar10,setsize) with setsize user-chosen in [8,0x10]; the mask bytes are then validated and applied. :167 frees it on every path -> transient. Fixed 16-byte class.",
+    "confidence": "high"
+  },
+  {
+    "func": "ffffffff80b2b760",
+    "site_line": 11,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x400",
+    "size_class": "0x400 (1024)",
+    "type_tag": "0xffffffff82792580 (\"physhm path\")",
+    "flags": "2 (M_WAITOK, not zeroed)",
+    "user_control": "yes",
+    "copy_kind": "copyinstr",
+    "copy_len": "0x400",
+    "copy_max": "0x400 incl NUL (0x3ff chars)",
+    "persistent": "transient",
+    "freed_by": "FUN_ffffffff80e31770(uVar3,'physhm path') at 80b2b760:28 (unconditional)",
+    "gates": [
+      "FUN_80811260(cred) WebCore predicate at :16",
+      "for WebCore: path must begin with \"/SceWebCore/\" at :18-:19, else ENOENT",
+      "physhm family is EPERM/inert per AGENT §6"
+    ],
+    "reachable_from": [
+      "physhm_unlink"
+    ],
+    "overlap": [
+      "1024 malloc bucket (same class as ksem_unlink/workspace 0x400 temp buffers); no known 0x400 UAF object"
+    ],
+    "notes": "80b2b760:11 uVar3=malloc(0x400,'physhm path',2); :14 copyinstr(*param_2,uVar3,0x400,0) -> user path string; :16-:24 WebCore check + /SceWebCore/ prefix; :28 free. Direct flow, fixed size, transient. The prefix gate is the blocker.",
+    "confidence": "high"
+  },
+  {
+    "func": "ffffffff80cec8b0",
+    "site_line": 25,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x20",
+    "size_class": "0x20 (32)",
+    "type_tag": "0xffffffff82aca850 (\"namedobj\")",
+    "flags": "0x8002 (M_WAITOK|0x8000, not zeroed)",
+    "user_control": "yes",
+    "copy_kind": "copyinstr",
+    "copy_len": "0x20",
+    "copy_max": "0x20 incl NUL (0x1f chars)",
+    "persistent": "object-lifetime",
+    "freed_by": "namedobj_delete 0x80ceca30 frees rec->name (and rec)",
+    "gates": [
+      "name pointer != 0 (:19)",
+      "type = (u32)subtype | 0x1000 (:40), no cred/authid check"
+    ],
+    "reachable_from": [
+      "namedobj_create"
+    ],
+    "overlap": [
+      "evf name malloc(0x20) and osem name malloc(0x20)",
+      "namedobj record 0x18 also lands in the 32 bucket"
+    ],
+    "notes": "sys_namedobj_create: 80cec8b0:25 uVar6=malloc(0x20,'namedobj',0x8002); :28 copyinstr(*param_2,uVar6,0x20,0) with *param_2 the user name; :30 malloc(0x18) record with rec->name=uVar6; :41 id_set(...,0x1000|subtype,rec,name). The name buffer survives until delete, so this is a persistent, ungated 32-byte user-controlled object (namedobj_create is confirmed reachable).",
+    "confidence": "high"
+  },
+  {
+    "func": "ffffffff80dd80a0",
+    "site_line": 31,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x20",
+    "size_class": "0x20 (32)",
+    "type_tag": "0xffffffff82e34220 (\"evf\")",
+    "flags": "2 (M_WAITOK, not zeroed)",
+    "user_control": "yes",
+    "copy_kind": "copyinstr",
+    "copy_len": "0x20",
+    "copy_max": "0x20 incl NUL (0x1f chars)",
+    "persistent": "until-close",
+    "freed_by": "evf_delete 0x80dd8310 (free at 0x80dd840a) / evf_close 0x80dd8a80 (free at 0x80dd8b24) when the refcount drops to 0",
+    "gates": [
+      "flags mask: (flags & 0xfffffecc)==0 and (flags&3)!=3 (:21)",
+      "name pointer != 0 (:29)",
+      "no cred/authid/cap check"
+    ],
+    "reachable_from": [
+      "evf_create"
+    ],
+    "overlap": [
+      "osem name malloc(0x20), namedobj name malloc(0x20)",
+      "namedobj record 0x18 (32 bucket)"
+    ],
+    "notes": "sys_evf_create: 80dd80a0:31 uVar6=malloc(0x20,'evf',2); :34 copyinstr(*param_2,uVar6,0x20,0); :36 object malloc(0x58); :56 name-registry insert (0x100 named) and :66 id_set(0x110,obj,name). The name buffer is refcounted with the object and freed by delete/close, so it is a persistent 32-byte user-controlled allocation with no credential gate (evf_* is unprobed but has no gate in the code).",
+    "confidence": "high"
+  },
+  {
+    "func": "ffffffff80e6c8e0",
+    "site_line": 15,
+    "alloc_kind": "malloc",
+    "alloc_size": "0x400",
+    "size_class": "0x400 (1024)",
+    "type_tag": "0xffffffff82e3cb40 (\"temp\")",
+    "flags": "2 (M_WAITOK, not zeroed)",
+    "user_control": "yes",
+    "copy_kind": "copyinstr",
+    "copy_len": "0x400 - lVar6 (lVar6 = length of the kernel prefix copied at :22)",
+    "copy_max": "0x400 - prefix_len; no bound check, so if the kernel prefix ever reached 0x400 the length underflows (the known ksem strlcpy-wrap lane). Currently the prefix is the short per-process string at cred+0x30, +0x220",
+    "persistent": "transient",
+    "freed_by": "FUN_ffffffff80e31770(pbVar4,'temp') at 80e6c8e0:45",
+    "gates": [
+      "path = per-process prefix (cred+0x30+0x220) + user name; namespace lookup must match",
+      "no cred/authid check in the handler; AGENT §6 records the /SceWebCore/ prefix as the blocker"
+    ],
+    "reachable_from": [
+      "ksem_unlink"
+    ],
+    "overlap": [
+      "1024 malloc bucket (same class as physhm_unlink/workspace 0x400 buffers); no known 0x400 UAF object"
+    ],
+    "notes": "sys_ksem_unlink: 80e6c8e0:15 pbVar4=malloc(0x400,'temp',2); :22 lVar6=FUN_80b663f0(pbVar4,prefix,0x400) (a strlcpy that returns the source length, not the truncated length); :26 copyinstr(uVar2,pbVar4+lVar6,0x400-lVar6,0). User bytes land after the fixed prefix in the same allocation; :45 free -> transient. The 0x400-lVar6 expression is the latent wrap the pivot notes call out.",
+    "confidence": "high"
+  }
+]

@@ -1,0 +1,27 @@
+import sys
+sys.path.insert(0,'./research')
+from capstone import Cs, CS_ARCH_X86, CS_MODE_64
+D=open('./dump/kernel_1400/kernel_1400.elf','rb').read()
+BASE=0xffffffff80210000
+def off(va): return va-BASE+0x10000
+md=Cs(CS_ARCH_X86,CS_MODE_64)
+H={'80460c20':'memset','80460ce0':'memcpy','80460e00':'copyout','80460eb0':'copyin',
+   '80461530':'copyinstr','80461810':'bcopy','80e314c0':'malloc','80e31770':'free',
+   '804613c0':'suword32','80d052d0':'cap_check','80810f20':'credbit'}
+def fname(a):
+    s='%x'%a
+    return H.get(s[-8:],'')
+def dump(va,size,ctx=10):
+    o=off(va); ins=list(md.disasm(D[o:o+size],va))
+    for i,x in enumerate(ins):
+        c=fname(x.address) if x.mnemonic.startswith('call') or x.mnemonic=='jmp' else ''
+        if not c and x.mnemonic.startswith('call'):
+            c='call'
+        if c:
+            print('---- %s at %x ----'%(c,x.address))
+            for y in ins[max(0,i-ctx):i+1]:
+                print('%016x  %-24s %s %s'%(y.address,y.bytes.hex(),y.mnemonic,y.op_str))
+if __name__=='__main__':
+    va=int(sys.argv[1],16); size=int(sys.argv[2],0) if len(sys.argv)>2 else 0x400
+    ctx=int(sys.argv[3]) if len(sys.argv)>3 else 10
+    dump(va,size,ctx)

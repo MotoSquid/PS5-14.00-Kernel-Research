@@ -1,0 +1,565 @@
+[
+ {
+  "func": "ffffffff809b1e60",
+  "site_line": 215,
+  "alloc_kind": "malloc",
+  "alloc_size": "min(10000, param_3[1]) * 4",
+  "size_class": "variable, <= 0x9c40 (uVar12*4)",
+  "type_tag": "0xffffffff82e3cb40 (M_TEMP \"temp\")",
+  "flags": "0x102 (M_WAITOK|M_ZERO)",
+  "user_control": "false-positive",
+  "copy_kind": "none",
+  "copy_len": "none",
+  "copy_max": "0",
+  "persistent": "transient",
+  "freed_by": "free 0xffffffff80e31770 at line 241",
+  "gates": [
+   "mdbg_call entry 0x80ec6720 requires cred+0x60 bit 62 (80810f20) else ENOSYS 0x4e",
+   "case 0x14 service checks at lines 187-190 (80810fd0/80810ff0/809b6ae0)"
+  ],
+  "reachable_from": [
+   "mdbg_call (573)"
+  ],
+  "overlap": [
+   "none: the buffer holds kernel device ids, not user bytes"
+  ],
+  "notes": "Case 0x14 staging buffer: line 215 malloc(uVar12*4) is filled from plVar11+0xbc at line 229 and copied out at line 240 (copyout). The only copyin the scan attached (line 1647) is in case 0x1f and writes a different lVar13 live range; this buffer is never a copyin destination. Proximity false positive.",
+  "confidence": "high"
+ },
+ {
+  "func": "ffffffff809b1e60",
+  "site_line": 281,
+  "alloc_kind": "malloc",
+  "alloc_size": "min(0x2000, param_3[2]) * 4",
+  "size_class": "variable, <= 0x8000",
+  "type_tag": "0xffffffff82e3cb40 (M_TEMP \"temp\")",
+  "flags": "0x102 (M_WAITOK|M_ZERO)",
+  "user_control": "false-positive",
+  "copy_kind": "none",
+  "copy_len": "none",
+  "copy_max": "0",
+  "persistent": "transient",
+  "freed_by": "free 0xffffffff80e31770 at line 286 (error) / LAB_809b5acf line 2831",
+  "gates": [
+   "mdbg_call entry cred+0x60 bit 62 (80810f20)",
+   "case 0x15 service checks at lines 256-259"
+  ],
+  "reachable_from": [
+   "mdbg_call (573)"
+  ],
+  "overlap": [
+   "none: kernel-filled copyout buffer"
+  ],
+  "notes": "Case 0x15 staging buffer: line 281 malloc(uVar12*4) is filled from lVar30+0x9c at line 295 and copied out at line 304; the scan's copyin at 1647 belongs to case 0x1f and cannot reach it. Proximity false positive.",
+  "confidence": "high"
+ },
+ {
+  "func": "ffffffff809b1e60",
+  "site_line": 1637,
+  "alloc_kind": "malloc",
+  "alloc_size": "uVar33 + 0x20 (uVar33 = param_3[2], user-controlled 64-bit)",
+  "size_class": "user-controlled; bucket varies, e.g. uVar33=0x38 -> 0x60, 0x48 -> 0x70",
+  "type_tag": "0xffffffff82e3cb40 (M_TEMP \"temp\")",
+  "flags": "1 (M_NOWAIT, not zeroed)",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "(long)(int)uVar33",
+  "copy_max": "0x7fffffff effective: copyin length is the sign-extended low 32 bits, so uVar33>=0x80000000 becomes a huge length and EFAULTs",
+  "persistent": "transient",
+  "freed_by": "free 0xffffffff80e31770 at line 1651",
+  "gates": [
+   "mdbg_call entry 0x80ec6720: cred+0x60 bit 62 via 80810f20, else 0x4e",
+   "case 0x1f authid checks lines 1619-1622 (80810fd0/80810ff0/809b6ae0)",
+   "line 1634 sets *param_4=0xc when 0xfffffffe < uVar33 but does not skip the allocation"
+  ],
+  "reachable_from": [
+   "mdbg_call (573)"
+  ],
+  "overlap": [
+   "AIO qe 0x58 if uVar33=0x38 (bucket 0x60)",
+   "kqueue EVFILT hook 0x68 if uVar33=0x48 (bucket 0x70)",
+   "any malloc bucket, size user-chosen"
+  ],
+  "notes": "Line 1637 malloc(uVar33+0x20, M_NOWAIT) is the direct destination at line 1647: copyin(uVar18, lVar13+0x20, (long)(int)uVar33) after a 0x20-byte kernel header bcopy at 1645; freed at 1651 before return. Real direct variable flow, but transient and double-gated (cap62 + service authid).",
+  "confidence": "high"
+ },
+ {
+  "func": "ffffffff809b1e60",
+  "site_line": 2017,
+  "alloc_kind": "malloc",
+  "alloc_size": "case 1/2: min(0x10000, uVar12/0x28)*0x28; case 3: min(0x8003,uVar12) & 0xfffc",
+  "size_class": "<= 0x10000 (bucket follows size)",
+  "type_tag": "0xffffffff82e3cb40 (M_TEMP \"temp\")",
+  "flags": "0x102 (M_WAITOK|M_ZERO)",
+  "user_control": "false-positive",
+  "copy_kind": "none",
+  "copy_len": "none",
+  "copy_max": "0",
+  "persistent": "transient",
+  "freed_by": "free 0xffffffff80e31770 at line 2831 (LAB_809b5acf) / line 2030 on lookup failure",
+  "gates": [
+   "mdbg_call entry cred+0x60 bit 62 (80810f20)",
+   "case 0x21 checks at lines 1990-1993"
+  ],
+  "reachable_from": [
+   "mdbg_call (573)"
+  ],
+  "overlap": [
+   "none: descriptors are built in-kernel and copied out"
+  ],
+  "notes": "Case 0x21 builds records in this buffer from kernel structures (bcopy at lines 2080/2139) and copies them out at line 2213 (copyout(plVar11,...)). The 80460eb0 at line 2811 is in case 0x33 and cannot reach this live range; proximity false positive.",
+  "confidence": "high"
+ },
+ {
+  "func": "ffffffff809b1e60",
+  "site_line": 2395,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x20018",
+  "size_class": "0x20018 (bucket 0x24000 class)",
+  "type_tag": "0xffffffff82e3cb40 (M_TEMP \"temp\")",
+  "flags": "0x102 (M_WAITOK|M_ZERO)",
+  "user_control": "false-positive",
+  "copy_kind": "none",
+  "copy_len": "none",
+  "copy_max": "0",
+  "persistent": "transient",
+  "freed_by": "free 0xffffffff80e31770 via LAB_809b5acf line 2831",
+  "gates": [
+   "mdbg_call entry cred+0x60 bit 62 (80810f20)",
+   "case 7 guard at line 2394"
+  ],
+  "reachable_from": [
+   "mdbg_call (573)"
+  ],
+  "overlap": [
+   "none: kernel snapshot copied out"
+  ],
+  "notes": "Line 2395 malloc(0x20018) is filled by FUN_809be7f0/FUN_809be870 at lines 2398/2401 and copied out at line 2404. The scan's copyin at line 2453 goes to the stack local_90 in case 8, not to plVar11; proximity false positive.",
+  "confidence": "high"
+ },
+ {
+  "func": "ffffffff809b1e60",
+  "site_line": 2808,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x10000",
+  "size_class": "0x10000 (64 KiB bucket)",
+  "type_tag": "0xffffffff82e3cb40 (M_TEMP \"temp\")",
+  "flags": "0x102 (M_WAITOK|M_ZERO)",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "0x10000",
+  "copy_max": "0x10000",
+  "persistent": "transient",
+  "freed_by": "free 0xffffffff80e31770 at line 2831",
+  "gates": [
+   "mdbg_call entry cred+0x60 bit 62 (80810f20)",
+   "case 0x33 requires 808110a0(cred)==1 (authid 0x4800000000000007) AND 80811060(cred)==1 (authid ...0022/002e/101f)",
+   "param_3[3] must equal 0x10000 (line 2797)"
+  ],
+  "reachable_from": [
+   "mdbg_call (573)"
+  ],
+  "overlap": [
+   "64 KiB malloc bucket; no known freed object of this size in the tree (the 0x568 socket zone is UMA and unrelated)"
+  ],
+  "notes": "Line 2808 malloc(0x10000) is the direct copyin destination at line 2811 when *param_3==1 (otherwise it is a copyout source); freed at 2831. Real exact-size user flow, but transient and authid-gated so unreachable from WebContent.",
+  "confidence": "high"
+ },
+ {
+  "func": "ffffffff8084c970",
+  "site_line": 88,
+  "alloc_kind": "malloc",
+  "alloc_size": "uVar2 * 8 (uVar2 = param_2[2] = path count)",
+  "size_class": "uVar2*8, uVar2<=0x400 -> <=0x2000; bucket varies (count 11 -> 0x58, 13 -> 0x68)",
+  "type_tag": "0xffffffff8242e6a0 (m_resolve)",
+  "flags": "0x102 (M_WAITOK|M_ZERO)",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "uVar2 * 8",
+  "copy_max": "0x2000",
+  "persistent": "transient",
+  "freed_by": "free 0xffffffff80e31770 at line 508",
+  "gates": [
+   "proc+0x578 app context via 80c06530; appid local_438[0] must be <=0xfff or ==0x10300 else 0x2d (line 40)",
+   "uVar2 <= 0x400 enforced by line 55"
+  ],
+  "reachable_from": [
+   "apr_resolve (701)"
+  ],
+  "overlap": [
+   "AIO qe 0x58 (bucket 0x60) when count=11",
+   "kqueue hook 0x68 (bucket 0x70) when count=13",
+   "any 8-byte-multiple bucket up to 0x2000"
+  ],
+  "notes": "Line 88 malloc(uVar2*8) is filled at line 90 by copyin of the user array of path pointers; each pointer is then used as a user address in the copyinstr at line 114. Exact fit, but freed at line 508 (transient); the appid gate (<=0xfff or ==0x10300) would reject a normal 0x10000-class app, though that is not hardware-confirmed for WebContent. Real direct flow.",
+  "confidence": "high"
+ },
+ {
+  "func": "ffffffff8084c970",
+  "site_line": 454,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x400",
+  "size_class": "0x400 (1024-byte bucket)",
+  "type_tag": "0xffffffff8242e6a0 (m_resolve)",
+  "flags": "0x102 (M_WAITOK|M_ZERO)",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x400",
+  "copy_max": "0x3ff + NUL",
+  "persistent": "transient",
+  "freed_by": "free 0xffffffff80e31770 at line 505",
+  "gates": [
+   "same appid gate as line 88 (appid<=0xfff or ==0x10300)"
+  ],
+  "reachable_from": [
+   "apr_resolve (701)"
+  ],
+  "overlap": [
+   "shm_unlink/ksem_open/physhm_open 0x400 path buffers (same bucket)",
+   "other m_resolve 0x400 allocations"
+  ],
+  "notes": "Line 454 malloc(0x400) is the direct destination of copyinstr(param_2[0], puVar13, 0x400, ...) at line 457, exactly fitting; freed at line 505. Real user path bytes but transient.",
+  "confidence": "high"
+ },
+ {
+  "func": "ffffffff8051b4c0",
+  "site_line": 36,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x128",
+  "size_class": "0x128 -> bucket 0x140 (320)",
+  "type_tag": "0xffffffff81cd94b0 (kqueue)",
+  "flags": "0x102 (M_WAITOK|M_ZERO)",
+  "user_control": "partial",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x1f",
+  "copy_max": "0x1e + NUL at kq+0xf8 (0xf8+0x1f < 0x128)",
+  "persistent": "until-close",
+  "freed_by": "kqueue_close 0xffffffff8051d5c0; error path free 0xffffffff80e31770 at line 67",
+  "gates": [
+   "no cred/cap check in kqueueex; only ktrace/lock helpers 806aad60/806ab320"
+  ],
+  "reachable_from": [
+   "kqueueex (141)"
+  ],
+  "overlap": [
+   "the kqueue object itself (0x128 -> bucket 0x140)",
+   "any 320-byte malloc object; kq+0x120 budget ref is the known budget_delete UAF"
+  ],
+  "notes": "Line 36 mallocs the 0x128 M_ZERO kqueue object; line 62 copyinstr writes at most 0x1f user bytes at +0xf8, so only the name tail is attacker-controlled. Persistent until close, but small controlled region and no known freed 0x140 object.",
+  "confidence": "high"
+ },
+ {
+  "func": "ffffffff805ba970",
+  "site_line": 99,
+  "alloc_kind": "malloc",
+  "alloc_size": "param_4 * 0x28 (local_d0 = async count, valid <0x81)",
+  "size_class": "0x28 per unit: 0x28->0x30, 0x50->0x50, 0x78->0x80, 0xa0->0xa0, 0x140->0x140 at count 8",
+  "type_tag": "0xffffffff81cf5d80 (m_aio_reqs1)",
+  "flags": "0x102 (M_WAITOK|M_ZERO)",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "param_4 * 0x28",
+  "copy_max": "0x1400 (0x80 * 0x28)",
+  "persistent": "object-lifetime",
+  "freed_by": "AIO completion/reap path; error paths free at lines 354/358",
+  "gates": [
+   "aio_submit_cmd app ctx 80c06530, appid < 0x1000000",
+   "param_2 & 0xfff in {1,2} (line 56)",
+   "opcode param_5 in {1,2,3} (line 63)",
+   "count param_4 < 0x81 (line 64)",
+   "no cap_check/cred check"
+  ],
+  "reachable_from": [
+   "aio_submit_cmd (669)"
+  ],
+  "overlap": [
+   "count=8 -> 0x140 bucket 0x140, same class as a 0x128 kqueue object",
+   "count=4 -> 0xa0, count=6 -> 0x100, count=11 -> 0x1c0",
+   "no exact 0x58/0x68 multiple exists"
+  ],
+  "notes": "Line 99 malloc(count*0x28) is filled at line 101 by copyin(param_3, lVar11, count*0x28), exact fit; the buffer is stored in the rwreq (puVar15[4]=lVar11) and the AIO id entry, so it persists until the AIO is reaped. Fully controlled contents and attacker-chosen size make this the best controllable spray in part1.",
+  "confidence": "high"
+ },
+ {
+  "func": "ffffffff806f7030",
+  "site_line": 72,
+  "alloc_kind": "malloc",
+  "alloc_size": "(ulong)param_3 << 3 (nfds*8, only when nfds >= 0x21)",
+  "size_class": "nfds*8; nfds<=0x400 or runtime DAT_83b60428; bucket varies (11 -> 0x58, 13 -> 0x68)",
+  "type_tag": "0xffffffff82e3cb40 (M_TEMP \"temp\")",
+  "flags": "2 (M_WAITOK, not zeroed)",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "(ulong)param_3 << 3",
+  "copy_max": "DAT_ffffffff83b60428 * 8 (runtime global; at least 0x2000 when the 0x400 branch applies)",
+  "persistent": "transient",
+  "freed_by": "free 0xffffffff80e31770 at line 266 (only if nfds > 0x20)",
+  "gates": [
+   "nfds <= 0x400 or <= runtime DAT_ffffffff83b60428 (line 58)",
+   "nfds <= 0x20 uses a stack buffer instead of the heap"
+  ],
+  "reachable_from": [
+   "poll (209)",
+   "ppoll (690)"
+  ],
+  "overlap": [
+   "nfds=11 -> 0x58 AIO qe (bucket 0x60)",
+   "nfds=13 -> 0x68 kqueue hook (bucket 0x70)",
+   "any 8-byte-multiple bucket"
+  ],
+  "notes": "Line 72 malloc(nfds*8) is filled at line 75 by copyin of the complete user pollfd array, exact fit. Freed at line 266 before return, so it cannot hold a reclaim across a later use. Real direct flow but transient.",
+  "confidence": "high"
+ },
+ {
+  "func": "ffffffff80739bd0",
+  "site_line": 18,
+  "alloc_kind": "malloc",
+  "alloc_size": "uVar5 = (int)param_2[4] (sockaddr length)",
+  "size_class": "2..0xff -> bucket 0x10..0x100 (88 -> 0x60, 104 -> 0x70)",
+  "type_tag": "0xffffffff81d0f030 (soname)",
+  "flags": "2 (M_WAITOK, not zeroed)",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "uVar5",
+  "copy_max": "0xff",
+  "persistent": "transient",
+  "freed_by": "free 0xffffffff80e31770 at line 25",
+  "gates": [
+   "uVar5 < 0x100 and 1 < uVar1, i.e. length 2..255 (lines 11-14)",
+   "no cred/cap check"
+  ],
+  "reachable_from": [
+   "connect (98)"
+  ],
+  "overlap": [
+   "len 88 -> AIO qe 0x58 (bucket 0x60)",
+   "len 104 -> kqueue hook 0x68 (bucket 0x70)"
+  ],
+  "notes": "Line 18 malloc(len) is the direct copyin destination at line 20 (len user sockaddr bytes); line 21 overwrites the first byte with sa_len and calls the internal connect 80739c80, then frees at line 25. Real exact-fit user bytes but purely transient.",
+  "confidence": "high"
+ },
+ {
+  "func": "ffffffff807e74d0",
+  "site_line": 24,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x10",
+  "size_class": "0x10",
+  "type_tag": "0xffffffff82e3cb40 (M_TEMP \"temp\")",
+  "flags": "2 (M_WAITOK, not zeroed)",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x10",
+  "copy_max": "0xf + NUL",
+  "persistent": "transient",
+  "freed_by": "free 0xffffffff80e31770 at line 54",
+  "gates": [
+   "cap_check(0x2ab) at line 16; WebContent does not hold 0x2ab (mount is blocked)"
+  ],
+  "reachable_from": [
+   "mount (21)"
+  ],
+  "overlap": [
+   "0x10 bucket; transient, so no later-use reclaim"
+  ],
+  "notes": "Line 24 malloc(0x10) is the destination of copyinstr(uVar6, uVar4, 0x10) at line 27, the user fstype string; freed at line 54 after the mount op. Real flow but cap-gated and transient.",
+  "confidence": "high"
+ },
+ {
+  "func": "ffffffff8084f190",
+  "site_line": 18,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x20",
+  "size_class": "0x20",
+  "type_tag": "0xffffffff8242e630 (m_bind_metadata)",
+  "flags": "0x102 (M_WAITOK|M_ZERO)",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x20",
+  "copy_max": "0x1f + NUL",
+  "persistent": "transient",
+  "freed_by": "free 0xffffffff80e31770 at line 63",
+  "gates": [
+   "param_5!=0 && param_4==0 -> EINVAL (line 13)",
+   "reached through apr_ctrl (704), which requires cred+0x60 bit 62 (research/subagent_aio_apr_audit.md 4.1)"
+  ],
+  "reachable_from": [
+   "apr_ctrl (704)"
+  ],
+  "overlap": [
+   "namedobj name malloc(0x20) bucket 0x20 (freed by namedobj_delete)",
+   "any 0x20 bucket object"
+  ],
+  "notes": "Line 18 malloc(0x20) is the destination of copyinstr(param_1, uVar2, 0x20) at line 20, the user package path; freed at line 63. Real flow, but transient and behind the apr_ctrl cap62 gate.",
+  "confidence": "medium"
+ },
+ {
+  "func": "ffffffff8093bdd0",
+  "site_line": 27,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x400 temp; persistent copy is local_40+4 (<=0x404)",
+  "size_class": "0x400 temp; persistent copy -> bucket 0x500 (1280)",
+  "type_tag": "0xffffffff82e3cb40 (M_TEMP \"temp\") temp; 0xffffffff82445fe0 (fsctrl path) persistent",
+  "flags": "2 (M_WAITOK, not zeroed)",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x400 (copyinstr max)",
+  "copy_max": "0x3ff + NUL",
+  "persistent": "until-close",
+  "freed_by": "temp freed at lines 31/36; persistent file+0x58 freed by fdrop 0xffffffff80937700 at line 35",
+  "gates": [
+   "no cred/cap check in 80b057b0 or 8093bdd0",
+   "open(5) and openintr(716) call 80b057b0 directly; openat(499) adds cap_check(0x2ab)",
+   "param_4==0 selects the copyinstr branch; param_3 must be a user pointer"
+  ],
+  "reachable_from": [
+   "open (5)",
+   "openintr (716)",
+   "openat (499, cap 0x2ab)"
+  ],
+  "overlap": [
+   "other 0x404 \"fsctrl path\" objects (same type)",
+   "any 1280-byte (0x500) malloc object; no known UAF object at 0x500 in the tree"
+  ],
+  "notes": "Line 29 copyinstr's the user path into a 0x400 temp, then lines 34-35 malloc(local_40+4) (\"fsctrl path\") and bcopy the string into it; it is stored at file+0x58 (line 55) and freed only at fdrop. This is the only part1 site that persists attacker bytes until close and is reachable through ungated open().",
+  "confidence": "high"
+ },
+ {
+  "func": "ffffffff80a1c560",
+  "site_line": 15,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x400",
+  "size_class": "0x400 (1024)",
+  "type_tag": "0xffffffff82e3cb40 (M_TEMP \"temp\")",
+  "flags": "2 (M_WAITOK, not zeroed)",
+  "user_control": "partial",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x400 - lVar6",
+  "copy_max": "0x400 - lVar6 - 1 + NUL (lVar6 is the prepended per-process root)",
+  "persistent": "transient",
+  "freed_by": "free 0xffffffff80e31770 at line 57",
+  "gates": [
+   "if 80811260(cred)==0 (privileged) the prefix check is bypassed; otherwise the path must start with /SceWebCore/ (line 34)",
+   "the name is prefixed with proc+0x30/0x220 root via FUN_80b663f0"
+  ],
+  "reachable_from": [
+   "shm_unlink (483)"
+  ],
+  "overlap": [
+   "0x400 bucket shared with shm_open/ksem/physhm path buffers",
+   "transient, so no later-use reclaim"
+  ],
+  "notes": "Line 15 malloc(0x400); line 26 copyinstr's the user name after the prefixed root into pbVar4+lVar6, bounded by 0x400-lVar6. Freed at line 57 after the hash unlink. Real user bytes but transient; the known shm strlcpy wrap is latent here.",
+  "confidence": "high"
+ },
+ {
+  "func": "ffffffff80b2b130",
+  "site_line": 16,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x400",
+  "size_class": "0x400 (1024)",
+  "type_tag": "0xffffffff82792580 (physhm path)",
+  "flags": "2 (M_WAITOK, not zeroed)",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x400",
+  "copy_max": "0x3ff + NUL",
+  "persistent": "transient",
+  "freed_by": "free 0xffffffff80e31770 at line 34",
+  "gates": [
+   "*param_2 == 1 (SHM_ANON) skips the allocation entirely (line 11)",
+   "first byte must be '/' (line 20)",
+   "if 80811260(cred)!=0 the path must start with /SceWebCore/ else EACCES (lines 27-31)"
+  ],
+  "reachable_from": [
+   "physhm_open (629)"
+  ],
+  "overlap": [
+   "0x400 bucket (physhm/shm/ksem path buffers)"
+  ],
+  "notes": "Line 16 malloc(0x400) is the destination of copyinstr(lVar1, pcVar3, 0x400) at line 19; freed at line 34 before returning. Real user path bytes but transient, and physhm mapping is documented inert/EPERM.",
+  "confidence": "high"
+ },
+ {
+  "func": "ffffffff80ce37b0",
+  "site_line": 43,
+  "alloc_kind": "uma_zalloc",
+  "alloc_size": "UMA zone DAT_ffffffff839115e0, item size 0x400",
+  "size_class": "UMA 0x400 (not a malloc bucket)",
+  "type_tag": "0 (UMA; uma_zcreate(...,0x400,...) at 0x80802957 stores the zone at 0x839115e0)",
+  "flags": "2 (M_WAITOK; third arg of the uma_zalloc call shape)",
+  "user_control": "yes",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x400",
+  "copy_max": "0x3ff + NUL (exact fit)",
+  "persistent": "transient",
+  "freed_by": "uma_zfree 0xffffffff80644ab0 at line 181",
+  "gates": [
+   "handler 0x80ce3d00 calls 80810f20 (cred+0x60 bit 62); if 0 returns EPERM 1"
+  ],
+  "reachable_from": [
+   "get_sdk_compiled_version (647)",
+   "get_ppr_sdk_compiled_version"
+  ],
+  "overlap": [
+   "same 0x400 UMA zone only (also used by get_self_auth_info 607); a UMA object cannot be reclaimed by a malloc/copyin spray in another zone"
+  ],
+  "notes": "Line 43 uma_zalloc's the 0x400 path object and line 45 copyinstr's the user path exactly; the object is returned to the zone at line 181. Real flow but cap62-gated, transient, and UMA-isolated.",
+  "confidence": "high"
+ },
+ {
+  "func": "ffffffff80da6980",
+  "site_line": 38,
+  "alloc_kind": "uma_zalloc",
+  "alloc_size": "UMA zone DAT_ffffffff83f90640, item size 0x80",
+  "size_class": "UMA 0x80 (dedicated aio_suspend zone)",
+  "type_tag": "0 (UMA zone; dedicated aio_suspend zone, item size 0x80)",
+  "flags": "2 (M_WAITOK)",
+  "user_control": "yes",
+  "copy_kind": "copyin",
+  "copy_len": "(long)iVar7 << 3 (nfds <= 0x10)",
+  "copy_max": "0x80",
+  "persistent": "transient",
+  "freed_by": "uma_zfree 0xffffffff80644ab0 at line 109",
+  "gates": [
+   "cap_check(0x2ab) at line 24; WebContent does not hold it",
+   "nfds <= 0x10 (line 25)"
+  ],
+  "reachable_from": [
+   "aio_suspend (315)"
+  ],
+  "overlap": [
+   "same aio_suspend UMA zone only; no malloc bucket, so general user allocations cannot reclaim it"
+  ],
+  "notes": "Line 38 uma_zalloc(zone,0,2) and line 42 copyin(nfds*8<=0x80) of the user AIO id list, exact fit; zfree at line 109. Cap- and count-gated, transient, UMA.",
+  "confidence": "high"
+ },
+ {
+  "func": "ffffffff80e6c4a0",
+  "site_line": 51,
+  "alloc_kind": "malloc",
+  "alloc_size": "0x400",
+  "size_class": "0x400 (1024)",
+  "type_tag": "0xffffffff82e401f0 (ksem)",
+  "flags": "2 (M_WAITOK, not zeroed)",
+  "user_control": "partial",
+  "copy_kind": "copyinstr",
+  "copy_len": "0x400 - lVar11",
+  "copy_max": "0x400 - lVar11 - 1 + NUL (lVar11 is the prepended proc root)",
+  "persistent": "transient",
+  "freed_by": "free 0xffffffff80e31770 at lines 72/129",
+  "gates": [
+   "only the named branch (param_2 != 0, i.e. ksem_open 405) reaches this malloc; ksem_init (404) passes 0 and never allocates",
+   "the appended name must start with '/' (line 62)",
+   "flags/appid checks at the top of 80e6c4a0"
+  ],
+  "reachable_from": [
+   "ksem_open (405)",
+   "ksem_init (404) does NOT hit this site"
+  ],
+  "overlap": [
+   "0x400 bucket (shm/physhm path buffers)"
+  ],
+  "notes": "Line 51 malloc(0x400) is filled at line 61 by copyinstr(param_2, pbVar5+lVar11, 0x400-lVar11) after the per-process root prefix; freed at lines 72/129 before return. Real but transient, and ksem_init never reaches it.",
+  "confidence": "high"
+ }
+]
