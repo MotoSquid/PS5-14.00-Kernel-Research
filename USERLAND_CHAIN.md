@@ -61,8 +61,8 @@ offsets are shared.
 ## Quick start
 
 ```sh
-git clone https://github.com/MotoSquid/PS5-14.00-Kernal-Research.git
-cd PS5-14.00-Kernal-Research
+git clone https://github.com/MotoSquid/PS5-14.00-Kernel-Research.git
+cd PS5-14.00-Kernel-Research
 sudo python3 host.py
 ```
 
