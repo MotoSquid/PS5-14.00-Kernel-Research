@@ -15,6 +15,9 @@
 > read/write path, root + cap62, PTE-remap debug unlock, evidence and how-to
 > are in **[PS5-14.00-Debug-Menu](https://github.com/MotoSquid/PS5-14.00-Debug-Menu)**
 > ([process + how-to](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/DEBUG_SETTINGS_14.00.md)).
+> Huge respect and thanks to **[mja00](https://gist.github.com/mja00/f9c4c2d551e1d85cdaff38d8aad3a76e)**
+> for the public PS5 14.00 stale-GPU-PTE / PF_ROUTE KASLR writeup that gave us
+> the kernel read path.
 >
 > **Scope.** This repository records the original userland chain and the large
 > kernel-reachability research that led to the breakthrough. The original
@@ -313,9 +316,8 @@ contributors listed below. No vendor coordination is claimed.
 
 ## Credits
 
-- [Andrew-dll](https://github.com/Andrew-dll) — Galberik Userland chain
-- [0xyg3n](https://github.com/0xyg3n)
-- [jordyidk](https://github.com/jordyidk)
+- [Andrew-dll](https://github.com/Andrew-dll) — original Galberik Userland exploit
+- [mja00](https://gist.github.com/mja00/f9c4c2d551e1d85cdaff38d8aad3a76e) — public 14.00 stale-GPU-PTE / PF_ROUTE KASLR writeup (huge respect and thanks)
 - [timytookatimber](https://github.com/timytookatimber) — 14.00 offset fixes and testing
 - [5a796d](https://github.com/5a796d) — 14.10 offsets and testing
 - [MotoSquid](https://github.com/MotoSquid) — 14.00 kernel research, probes, calibration
