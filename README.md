@@ -11,10 +11,12 @@
 
 <h2 align="center">NOT A FULL JAILBREAK!</h2>
 
-> **Dec 18, 2026 — Debug Settings unlocked on PS5 14.00.** The later kernel
-> read/write path, root + cap62, PTE-remap debug unlock, evidence and how-to
-> are in **[PS5-14.00-Debug-Menu](https://github.com/MotoSquid/PS5-14.00-Debug-Menu)**
-> ([process + how-to](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/DEBUG_SETTINGS_14.00.md)).
+> **Dec 18, 2026 — Debug Settings unlocked on PS5 14.00 (true physical write).**
+> The later kernel read/write path, root + cap62, and GPU-vmid physical-write
+> debug unlock (survives Guide exit while powered on; resets on reboot), evidence
+> and how-to are in **[PS5-14.00-Debug-Menu](https://github.com/MotoSquid/PS5-14.00-Debug-Menu)**
+> ([process + how-to](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/DEBUG_SETTINGS_14.00.md),
+> [release](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/releases/tag/14.00-debug-settings-physical)).
 > Huge respect and thanks to **[mja00](https://gist.github.com/mja00/f9c4c2d551e1d85cdaff38d8aad3a76e)**
 > for the public PS5 14.00 stale-GPU-PTE / PF_ROUTE KASLR writeup that gave us
 > the kernel read path.
@@ -46,7 +48,7 @@ that were closed are all kept, with the evidence and the reason.
 | Kernel write primitive landed | ✅ Confirmed (later work) | stale-GPU-PTE + forged fd path; see [PS5-14.00-Debug-Menu](https://github.com/MotoSquid/PS5-14.00-Debug-Menu) |
 | Kernel read/write | ✅ Confirmed (14.00, temporary per boot) | stale-GPU-PTE kernel reads/writes + PTE remap; [evidence](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/evidence/14.00-debug-settings-host.log) |
 | uid 0 / sandbox escape | ✅ uid/euid/gid/egid 0 + cap62 obtained (temporary) | `P714H rootOk=1`; [evidence](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/evidence/14.00-debug-settings-host.log) |
-| Debug menu / RCMgr | ✅ **Debug Settings unlocked** | remapped `security_flags` page; [screenshot](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/assets/debug-settings-14.00.png) |
+| Debug menu / RCMgr | ✅ **Debug Settings unlocked** (GPU-vmid physical write, survives Guide exit until reboot) | [screenshot](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/assets/debug-settings-14.00.png), [evidence](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/evidence/14.00-debug-settings-physical-host.log) |
 | Jailbreak | ❌ Full jailbreak / Linux not achieved | debug unlock is temporary per boot; no ELF loader yet |
 
 ---
