@@ -5,15 +5,22 @@
 [![Platform](https://img.shields.io/badge/platform-PlayStation%205-003791?style=for-the-badge&logo=playstation&logoColor=white)](#)
 [![Firmware](https://img.shields.io/badge/firmware-14.00-24292f?style=for-the-badge)](#)
 [![Stage](https://img.shields.io/badge/stage-userland%20%C2%B7%20WebContent%20uid%201-orange?style=for-the-badge)](#)
-[![Kernel R/W](https://img.shields.io/badge/kernel%20R%2FW-not%20achieved-d63333?style=for-the-badge)](#)
+[![Kernel R/W](https://img.shields.io/badge/kernel%20R%2FW-achieved%20%C2%B7%2014.00-2ea44f?style=for-the-badge)](#)
+[![Debug Settings](https://img.shields.io/badge/Debug%20Settings-unlocked%20%C2%B7%2014.00-8957e5?style=for-the-badge)](https://github.com/MotoSquid/PS5-14.00-Debug-Menu)
 [![License](https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge)](LICENSE)
 
 <h2 align="center">NOT A FULL JAILBREAK!</h2>
 
-> **Scope.** This repository documents a working **userland** chain and a large
-> set of kernel-reachability experiments. There is **no kernel read/write, no
-> uid-0 escalation, no ELF loader, and no debug menu** here. The confirmed
-> payload runs inside the sandboxed WebContent process (uid 1).
+> **Dec 18, 2026 — Debug Settings unlocked on PS5 14.00.** The later kernel
+> read/write path, root + cap62, PTE-remap debug unlock, evidence and how-to
+> are in **[PS5-14.00-Debug-Menu](https://github.com/MotoSquid/PS5-14.00-Debug-Menu)**
+> ([process + how-to](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/DEBUG_SETTINGS_14.00.md)).
+>
+> **Scope.** This repository records the original userland chain and the large
+> kernel-reachability research that led to the breakthrough. The original
+> payload runs inside the sandboxed WebContent process (uid 1); the later
+> extension adds a temporary per-boot kernel R/W + Debug Settings unlock. It is
+> still **not a full jailbreak** (no ELF loader / Linux boot yet).
 
 This is a record of the whole attempt, not only the part that worked. Bugs that
 were confirmed on hardware, bugs that were proven only statically, and lanes
@@ -33,11 +40,11 @@ that were closed are all kept, with the evidence and the reason.
 | Kernel KASLR / stack / heap leak | ✅ Confirmed | RTM_GET `RTA_AUTHOR` over-read |
 | Kernel UAF (Sony EVFILT -15 taskqueue) | ✅ Confirmed | probes 371/372, 64/64 reclaimed knotes |
 | Kernel write thunk identified | ✅ Instruction-level | `write32(ta_context, ta_pending)` |
-| Kernel write primitive landed | ❌ Not achieved | persistent zone-128 reclaim is the blocker |
-| Kernel read/write | ❌ Not achieved | — |
-| uid 0 / sandbox escape | ❌ Not achieved | credential paths are `EPERM` |
-| Debug menu / RCMgr | ❌ Not achieved | `regmgr_call` is `EPERM` for WebContent |
-| Jailbreak | ❌ Not achieved | — |
+| Kernel write primitive landed | ✅ Confirmed (later work) | stale-GPU-PTE + forged fd path; see [PS5-14.00-Debug-Menu](https://github.com/MotoSquid/PS5-14.00-Debug-Menu) |
+| Kernel read/write | ✅ Confirmed (14.00, temporary per boot) | stale-GPU-PTE kernel reads/writes + PTE remap; [evidence](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/evidence/14.00-debug-settings-host.log) |
+| uid 0 / sandbox escape | ✅ uid/euid/gid/egid 0 + cap62 obtained (temporary) | `P714H rootOk=1`; [evidence](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/evidence/14.00-debug-settings-host.log) |
+| Debug menu / RCMgr | ✅ **Debug Settings unlocked** | remapped `security_flags` page; [screenshot](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/assets/debug-settings-14.00.png) |
+| Jailbreak | ❌ Full jailbreak / Linux not achieved | debug unlock is temporary per boot; no ELF loader yet |
 
 ---
 
