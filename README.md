@@ -11,17 +11,19 @@
 
 <h2 align="center">NOT A FULL JAILBREAK!</h2>
 
-> **Dec 18–19, 2026 — Debug Settings + ELF64/HEN loader + real `payload_args` `elfldr` init on PS5 14.00.**
+> **Dec 18–19, 2026 — Debug Settings + ELF64 loader + real `elfldr` v0.28 stable TCP 9021 homebrew loader on PS5 14.00.**
 > The later kernel read/write path, root + cap62, GPU-vmid physical-write debug
 > unlock, `jitshm` unsigned code execution, ELF64 PIE/import loader, real
-> AniketosHEN/`elfldr` entry proofs, and real kernel R/W `payload_args` +
-> `elfldr` `payload_init` returning 0 are in
+> AniketosHEN/`elfldr` entry proofs, real kernel R/W `payload_args` +
+> `payload_init`, and a stable stock `elfldr-v0.28` loader (TCP 9021) executing
+> standalone ELF payloads/callbacks on 14.00 are in
 > **[PS5-14.00-Debug-Menu](https://github.com/MotoSquid/PS5-14.00-Debug-Menu)**
-> ([debug how-to](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/DEBUG_SETTINGS_14.00.md),
-> [code-exec/ELF how-to](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/CODE_EXEC_ELF_14.00.md),
-> [HEN loader/elfldr](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/HEN_LOADER_14.00.md),
+> ([debug](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/DEBUG_SETTINGS_14.00.md),
+> [ELF](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/CODE_EXEC_ELF_14.00.md),
+> [HEN loader](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/HEN_LOADER_14.00.md),
+> [homebrew loader](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/HOMEBREW_LOADER_14.00.md),
 > [roadmap](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/ROADMAP_14.00.md),
-> [latest release](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/releases/tag/14.00-elfldr-payload-init)).
+> [latest release](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/releases/tag/14.00-homebrew-loader)).
 > Huge respect and thanks to **[mja00](https://gist.github.com/mja00/f9c4c2d551e1d85cdaff38d8aad3a76e)**
 > for the public PS5 14.00 stale-GPU-PTE / PF_ROUTE KASLR writeup that gave us
 > the kernel read path.
@@ -56,6 +58,7 @@ that were closed are all kept, with the evidence and the reason.
 | Debug menu / RCMgr | ✅ **Debug Settings unlocked** (GPU-vmid physical write, survives Guide exit until reboot) | [screenshot](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/assets/debug-settings-14.00.png), [evidence](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/evidence/14.00-debug-settings-physical-host.log) |
 | Unsigned userland JIT code execution | ✅ Confirmed (probe723–730) | `jitshm` RX/RW mapping, compiled C payload, ELF64 loader proof; [code-exec/ELF how-to](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/CODE_EXEC_ELF_14.00.md) |
 | ELF loading | ✅ Multi-segment ELF64 PIE + relocations/imports + real AniketosHEN/`elfldr` load/entry | `probe731`–`749`: PIE/BSS/RELATIVE, JUMP_SLOT/NID/real libc imports, 256 KB images; real `elfldr` `__crt_start` `payload_init` returned 0 with real kernel R/W `payload_args` |
+| Homebrew loader / payloads | ✅ Stable stock `elfldr-v0.28` TCP 9021 loader + standalone ELF payload execution/callback | `probe757` (`VERDICT 124`), TCP 9021 stays open; `hello_thunk.elf` → `HELLO_VIA_THUNK\n`; `net_thunk.elf` → PC `:1234` callback `NET_PAYLOAD_OK_FROM_PS5\n` |
 | Jailbreak | ❌ Full jailbreak / Linux not achieved | debug unlock survives Guide exit but resets on reboot; no dynamic loader/Linux yet |
 
 ---
