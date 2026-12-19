@@ -62,7 +62,7 @@ that were closed are all kept, with the evidence and the reason.
 | Unsigned userland JIT code execution | ✅ Confirmed (probe723–730) | `jitshm` RX/RW mapping, compiled C payload, ELF64 loader proof; [code-exec/ELF how-to](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/CODE_EXEC_ELF_14.00.md) |
 | ELF loading | ✅ Multi-segment ELF64 PIE + relocations/imports + real AniketosHEN/`elfldr` load/entry | `probe731`–`749`: PIE/BSS/RELATIVE, JUMP_SLOT/NID/real libc imports, 256 KB images; real `elfldr` `__crt_start` `payload_init` returned 0 with real kernel R/W `payload_args` |
 | Homebrew loader / payloads | ✅ Stable stock `elfldr-v0.28` TCP 9021 loader + standalone ELF payload execution/callback | `probe757` (`VERDICT 124`), TCP 9021 stays open; `hello_thunk.elf` → `HELLO_VIA_THUNK\n`; `net_thunk.elf` → PC `:1234` callback `NET_PAYLOAD_OK_FROM_PS5\n` |
-| AniketosHEN on 14.00 | ✅ LIVE — source-rebuilt for 14.00 | single TCP 9021 `bootstrapper.elf` send auto-spawns rebuilt `:9020` loader + util + daemon + ShellUI Toolbox (pid 60) + Home overlay; 3 clean shutdown/reload cycles (~6.6–6.9 s, normal mode); ports 9021/9048 open |
+| AniketosHEN on 14.00 | ✅ LIVE — source-rebuilt for 14.00 | single TCP 9021 `bootstrapper.elf` send auto-spawns rebuilt `:9020` loader + util + daemon + ShellUI Toolbox (pid 60) + Home overlay; 3 clean shutdown/reload cycles (~6.6–7.0 s, normal mode); ports 9021/9048 open |
 | Jailbreak | ❌ Full jailbreak / Linux not achieved | debug unlock survives Guide exit but resets on reboot; no dynamic loader/Linux yet |
 
 ---
