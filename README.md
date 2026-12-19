@@ -11,12 +11,14 @@
 
 <h2 align="center">NOT A FULL JAILBREAK!</h2>
 
-> **Dec 18, 2026 — Debug Settings unlocked on PS5 14.00 (true physical write).**
-> The later kernel read/write path, root + cap62, and GPU-vmid physical-write
-> debug unlock (survives Guide exit while powered on; resets on reboot), evidence
-> and how-to are in **[PS5-14.00-Debug-Menu](https://github.com/MotoSquid/PS5-14.00-Debug-Menu)**
-> ([process + how-to](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/DEBUG_SETTINGS_14.00.md),
-> [release](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/releases/tag/14.00-debug-settings-physical)).
+> **Dec 18–19, 2026 — Debug Settings + unsigned code execution + ELF64 loader proof on PS5 14.00.**
+> The later kernel read/write path, root + cap62, GPU-vmid physical-write debug
+> unlock, `jitshm` unsigned code execution, compiled C payload, and minimal
+> static ELF64 loader proof are in
+> **[PS5-14.00-Debug-Menu](https://github.com/MotoSquid/PS5-14.00-Debug-Menu)**
+> ([debug how-to](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/DEBUG_SETTINGS_14.00.md),
+> [code-exec/ELF how-to](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/CODE_EXEC_ELF_14.00.md),
+> [latest release](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/releases/tag/14.00-elf-loader-codeexec)).
 > Huge respect and thanks to **[mja00](https://gist.github.com/mja00/f9c4c2d551e1d85cdaff38d8aad3a76e)**
 > for the public PS5 14.00 stale-GPU-PTE / PF_ROUTE KASLR writeup that gave us
 > the kernel read path.
@@ -49,7 +51,9 @@ that were closed are all kept, with the evidence and the reason.
 | Kernel read/write | ✅ Confirmed (14.00, temporary per boot) | stale-GPU-PTE kernel reads/writes + PTE remap; [evidence](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/evidence/14.00-debug-settings-host.log) |
 | uid 0 / sandbox escape | ✅ uid/euid/gid/egid 0 + cap62 obtained (temporary) | `P714H rootOk=1`; [evidence](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/evidence/14.00-debug-settings-host.log) |
 | Debug menu / RCMgr | ✅ **Debug Settings unlocked** (GPU-vmid physical write, survives Guide exit until reboot) | [screenshot](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/assets/debug-settings-14.00.png), [evidence](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/evidence/14.00-debug-settings-physical-host.log) |
-| Jailbreak | ❌ Full jailbreak / Linux not achieved | debug unlock is temporary per boot; no ELF loader yet |
+| Unsigned userland JIT code execution | ✅ Confirmed (probe723–730) | `jitshm` RX/RW mapping, compiled C payload, ELF64 loader proof; [code-exec/ELF how-to](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/CODE_EXEC_ELF_14.00.md) |
+| ELF loading | ✅ Minimal ELF64 loader proof (single static RX `PT_LOAD`) | `probe730` parses ELF64 header/PT_LOAD, copies 346-byte ELF, calls entry; not a full dynamic loader yet |
+| Jailbreak | ❌ Full jailbreak / Linux not achieved | debug unlock survives Guide exit but resets on reboot; no dynamic loader/Linux yet |
 
 ---
 
