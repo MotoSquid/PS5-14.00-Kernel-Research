@@ -11,19 +11,21 @@
 
 <h2 align="center">NOT A FULL JAILBREAK!</h2>
 
-> **Dec 18–19, 2026 — Debug Settings + ELF64 loader + stable TCP 9021 loader + AniketosHEN v0.04w LIVE on PS5 14.00.**
+> **Dec 18–19, 2026 — Debug Settings + ELF64 loader + stable TCP 9021 loader + AniketosHEN v0.04w SOURCE-REBUILT LIVE on PS5 14.00.**
 > The later kernel read/write path, root + cap62, GPU-vmid physical-write debug
 > unlock, `jitshm` unsigned code execution, ELF64 PIE/import loader, real
 > kernel R/W `payload_args` + `payload_init`, stable stock `elfldr-v0.28`
-> TCP 9021 loader, and **AniketosHEN v0.04w live on 14.00 (daemon + ShellUI
-> Toolbox + util + Home overlay, ports 9021/9048)** are in
+> TCP 9021 loader, and **AniketosHEN v0.04w rebuilt from source and live on
+> 14.00 (single-send bootstrapper auto-spawns rebuilt private `:9020` loader +
+> daemon + ShellUI Toolbox + util + Home overlay; 3 clean shutdown/reload
+> cycles; ports 9021/9048)** are in
 > **[PS5-14.00-Debug-Menu](https://github.com/MotoSquid/PS5-14.00-Debug-Menu)**
 > ([debug](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/DEBUG_SETTINGS_14.00.md),
 > [ELF](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/CODE_EXEC_ELF_14.00.md),
 > [homebrew loader](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/HOMEBREW_LOADER_14.00.md),
 > [AniketosHEN 14.00](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/ANIKETOSHEN_14.00.md),
 > [roadmap](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/ROADMAP_14.00.md),
-> [latest release](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/releases/tag/14.00-aniketoshen)).
+> [latest release](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/releases/tag/14.00-aniketoshen-source)).
 > **Deepest respect and thanks to the AniketosHEN authors — AlexZero and Andriushka.exe (`negus_fire`), [xS3Cx/AniketosHEN](https://github.com/xS3Cx/AniketosHEN) — for the HEN stack we ported to 14.00.**
 > Huge respect and thanks to **[mja00](https://gist.github.com/mja00/f9c4c2d551e1d85cdaff38d8aad3a76e)**
 > for the public PS5 14.00 stale-GPU-PTE / PF_ROUTE KASLR writeup that gave us
@@ -60,7 +62,7 @@ that were closed are all kept, with the evidence and the reason.
 | Unsigned userland JIT code execution | ✅ Confirmed (probe723–730) | `jitshm` RX/RW mapping, compiled C payload, ELF64 loader proof; [code-exec/ELF how-to](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/CODE_EXEC_ELF_14.00.md) |
 | ELF loading | ✅ Multi-segment ELF64 PIE + relocations/imports + real AniketosHEN/`elfldr` load/entry | `probe731`–`749`: PIE/BSS/RELATIVE, JUMP_SLOT/NID/real libc imports, 256 KB images; real `elfldr` `__crt_start` `payload_init` returned 0 with real kernel R/W `payload_args` |
 | Homebrew loader / payloads | ✅ Stable stock `elfldr-v0.28` TCP 9021 loader + standalone ELF payload execution/callback | `probe757` (`VERDICT 124`), TCP 9021 stays open; `hello_thunk.elf` → `HELLO_VIA_THUNK\n`; `net_thunk.elf` → PC `:1234` callback `NET_PAYLOAD_OK_FROM_PS5\n` |
-| AniketosHEN on 14.00 | ✅ LIVE (patched 14.00 assets via TCP 9021) | daemon `starting AniketosHEN (0x1400)`, `Toolbox online for SceShellUI pid=60`, control TCP `9048`, util `[remote] ShellUI attached`, Home stats overlay live |
+| AniketosHEN on 14.00 | ✅ LIVE — source-rebuilt for 14.00 | single TCP 9021 `bootstrapper.elf` send auto-spawns rebuilt `:9020` loader + util + daemon + ShellUI Toolbox (pid 60) + Home overlay; 3 clean shutdown/reload cycles (~6.6–6.9 s, normal mode); ports 9021/9048 open |
 | Jailbreak | ❌ Full jailbreak / Linux not achieved | debug unlock survives Guide exit but resets on reboot; no dynamic loader/Linux yet |
 
 ---
