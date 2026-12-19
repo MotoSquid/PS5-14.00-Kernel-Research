@@ -24,6 +24,7 @@
 > [AniketosHEN 14.00](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/ANIKETOSHEN_14.00.md),
 > [roadmap](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/blob/main/ROADMAP_14.00.md),
 > [latest release](https://github.com/MotoSquid/PS5-14.00-Debug-Menu/releases/tag/14.00-aniketoshen)).
+> **Deepest respect and thanks to the AniketosHEN authors — AlexZero and Andriushka.exe (`negus_fire`), [xS3Cx/AniketosHEN](https://github.com/xS3Cx/AniketosHEN) — for the HEN stack we ported to 14.00.**
 > Huge respect and thanks to **[mja00](https://gist.github.com/mja00/f9c4c2d551e1d85cdaff38d8aad3a76e)**
 > for the public PS5 14.00 stale-GPU-PTE / PF_ROUTE KASLR writeup that gave us
 > the kernel read path.
